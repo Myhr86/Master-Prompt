@@ -1,0 +1,226 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Kortholder render</title>
+<style>html,body{margin:0;background:#e9e6e1;overflow:hidden}
+#lbl div{position:absolute;font:600 15px/1.2 "DejaVu Sans",sans-serif;color:#222;background:rgba(255,255,255,.88);
+padding:3px 7px;border-radius:4px;white-space:nowrap;transform:translate(-50%,-50%);border:1px solid #bbb}
+#title{position:absolute;left:24px;top:18px;font:600 20px "DejaVu Sans",sans-serif;color:#333}</style>
+<script type="importmap">{"imports":{"three":"./three/build/three.module.js","three/addons/":"./three/examples/jsm/"}}</script>
+</head><body><div id="title"></div><div id="lbl"></div>
+<script type="module">
+import * as THREE from 'three';
+import {STLLoader} from 'three/addons/loaders/STLLoader.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+
+const Q = new URLSearchParams(location.search);
+const VIEW = Q.get('view') || 'hero';
+const W = +(Q.get('w')||1800), H = +(Q.get('h')||1200);
+const scene = await (await fetch('./_scene/scene.json')).json();
+
+const renderer = new THREE.WebGLRenderer({antialias:true, preserveDrawingBuffer:true});
+renderer.setSize(W,H); renderer.setPixelRatio(1);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+document.body.appendChild(renderer.domElement);
+const S = new THREE.Scene();
+S.background = new THREE.Color(0xe9e6e1);
+const pm = new THREE.PMREMGenerator(renderer);
+S.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+
+// --- koordinater: CAD (x lengde, y dybde bakover, z opp) -> three (x, y=opp, z=mot betrakter)
+const root = new THREE.Group(); S.add(root);
+root.rotation.x = -Math.PI/2;  // z_cad -> y_three, y_cad -> -z_three
+root.position.set(-scene.L/2, 0, 0);
+
+// ---------- prosedyrisk valnøtt-tekstur ----------
+function rng(seed){return ()=>{seed=(seed*16807)%2147483647;return seed/2147483647;}}
+function walnut(seed, w=2048, h=512){
+  const c=document.createElement('canvas'); c.width=w; c.height=h; const g=c.getContext('2d');
+  const r=rng(seed);
+  g.fillStyle='#5b3a24'; g.fillRect(0,0,w,h);
+  for(let i=0;i<260;i++){
+    const y=r()*h, amp=2+r()*10, f=0.002+r()*0.006, ph=r()*6.28, lw=0.5+r()*3.2;
+    const dark=r()<0.55; const a=0.08+r()*0.22;
+    g.strokeStyle= dark?`rgba(38,22,12,${a})`:`rgba(140,95,60,${a*0.8})`; g.lineWidth=lw;
+    g.beginPath();
+    for(let x=0;x<=w;x+=8){const yy=y+Math.sin(x*f+ph)*amp+Math.sin(x*f*3.1+ph*2)*amp*0.3; x?g.lineTo(x,yy):g.moveTo(x,yy);}
+    g.stroke();
+  }
+  // porer
+  for(let i=0;i<9000;i++){g.fillStyle=`rgba(25,14,8,${0.15+r()*0.25})`; g.fillRect(r()*w,r()*h,2+r()*6,1);}
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8; return t;
+}
+function plyEdge(){
+  const c=document.createElement('canvas'); c.width=1024; c.height=64; const g=c.getContext('2d');
+  const n=7; // 6 mm bjørk = ca. 7 sjikt (beiset valnøtt)
+  for(let i=0;i<n;i++){g.fillStyle= i%2? '#4a2c18':'#5e3b22'; g.fillRect(0,i*64/n,1024,64/n+1);}
+  for(let i=1;i<n;i++){g.fillStyle='rgba(20,10,5,.55)'; g.fillRect(0,i*64/n-0.6,1024,1.2);}
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t;
+}
+const edgeTex = plyEdge();
+const edgeMat = new THREE.MeshStandardMaterial({map:edgeTex, roughness:0.75});
+
+// ---------- trepaneler (bokser i rotert w/u-system) ----------
+const th = scene.theta*Math.PI/180, sn=Math.sin(th), cs=Math.cos(th);
+const {y1, z1} = scene.frame;
+const panelGroup = {};
+const order = ['F','S1','R1','S2','R2'];
+const explode = (VIEW==='exploded');
+const EXP = {F:[0,32,-4], S1:[0,16,-18], R1:[0,0,0], S2:[0,-6,30], R2:[0,-50,16]}; // [x, dw, du]
+let seed=11;
+for(const n of order){
+  const p=scene.panels[n];
+  const lw=scene.LW, tw=p.w1-p.w0, tu=p.u1-p.u0;
+  const geo = new THREE.BoxGeometry(lw, tw, tu); // lokal: x=lengde, y=w, z=u
+  const face = new THREE.MeshStandardMaterial({map:walnut(seed+=7), roughness:0.48, metalness:0});
+  // BoxGeometry materialrekkefølge: +x,-x,+y,-y,+z,-z
+  let mats;
+  const thinW = (Math.abs(tw-scene.T)<0.01);   // panel der tykkelsen ligger langs w
+  if(thinW) mats=[edgeMat,edgeMat,face,face,edgeMat,edgeMat]; else mats=[edgeMat,edgeMat,edgeMat,edgeMat,face,face];
+  const m = new THREE.Mesh(geo, mats); m.castShadow=true; m.receiveShadow=true;
+  // senter i (w,u)
+  let wc=(p.w0+p.w1)/2, uc=(p.u0+p.u1)/2;
+  if(explode){wc+=EXP[n][1]; uc+=EXP[n][2];}
+  const g = new THREE.Group();
+  // lokal (x, w, u) -> CAD (x, y, z): y = y1 + u*sn - w*cs ; z = z1 + u*cs + w*sn
+  const M = new THREE.Matrix4().set(
+    1,0,0, scene.pocket_x0 + lw/2,
+    0,-cs, sn, y1 + uc*sn - wc*cs,
+    0, sn, cs, z1 + uc*cs + wc*sn,
+    0,0,0,1);
+  // matrisen over har det=-1 (speiling) -> bruk w' = -w for ren rotasjon
+  const Mr = new THREE.Matrix4().set(1,0,0,0, 0,-1,0,0, 0,0,1,0, 0,0,0,1);
+  M.multiply(Mr);
+  m.applyMatrix4(M);
+  root.add(m); panelGroup[n]=m;
+}
+
+// ---------- stålstang ----------
+if(scene.rod){
+  const r=scene.rod;
+  const g=new THREE.CylinderGeometry(r.d/2,r.d/2,r.len,40);
+  const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0x8a8d92,metalness:0.9,roughness:0.35}));
+  m.rotation.z=Math.PI/2; m.position.set(scene.L/2, r.y, r.z + (explode? -0:0));
+  if(explode) m.position.y += 0, m.position.z -= 0;
+  m.castShadow=true; root.add(m);
+  if(explode){ m.position.x = scene.L/2; m.position.y -= 75; m.position.z += 0; }
+  panelGroup.ROD=m;
+}
+
+// ---------- endestykker ----------
+const capMat = new THREE.MeshStandardMaterial({color:0x151515, roughness:0.82, metalness:0.0});
+const loader = new STLLoader();
+for(const [f, dx] of [['capL',-1],['capR',1]]){
+  const geo = await new Promise(res=>loader.load(`./_scene/${f}.stl`, res));
+  geo.computeVertexNormals();
+  const m=new THREE.Mesh(geo,capMat); m.castShadow=true; m.receiveShadow=true;
+  if(explode) m.position.x = dx*80;
+  root.add(m); panelGroup[f]=m;
+}
+
+// ---------- kort ----------
+const SUITS=['♠','♥','♦','♣'], RANKS=['A','K','Q','J','10','9','8','7','6','5','4','3','2'];
+function cardTex(rank, suit){
+  const c=document.createElement('canvas'); c.width=630; c.height=880; const g=c.getContext('2d');
+  const red = suit==='♥'||suit==='♦';
+  g.fillStyle='#fbfaf6'; g.fillRect(0,0,630,880);
+  g.strokeStyle='#d8d4cc'; g.lineWidth=6; g.strokeRect(3,3,624,874);
+  g.fillStyle= red?'#c0182b':'#16161a';
+  g.font='bold 88px DejaVu Serif, serif'; g.textAlign='center';
+  g.fillText(rank, 62, 100); g.font='78px DejaVu Sans'; g.fillText(suit, 62, 182);
+  g.save(); g.translate(630,880); g.rotate(Math.PI);
+  g.font='bold 88px DejaVu Serif, serif'; g.fillText(rank, 62, 100); g.font='78px DejaVu Sans'; g.fillText(suit,62,182); g.restore();
+  g.font='300px DejaVu Sans'; g.fillText(suit, 315, 545);
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8; return t;
+}
+function backTex(){
+  const c=document.createElement('canvas'); c.width=315; c.height=440; const g=c.getContext('2d');
+  g.fillStyle='#fbfaf6'; g.fillRect(0,0,315,440); g.fillStyle='#1d3557'; g.fillRect(14,14,287,412);
+  g.strokeStyle='rgba(255,255,255,.35)'; g.lineWidth=2;
+  for(let i=-440;i<440;i+=14){g.beginPath(); g.moveTo(i,0); g.lineTo(i+440,440); g.stroke(); g.beginPath(); g.moveTo(i+440,0); g.lineTo(i,440); g.stroke();}
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t;
+}
+const bt = backTex();
+function rrShape(w,h,r){const s=new THREE.Shape(); s.moveTo(r,0); s.lineTo(w-r,0); s.quadraticCurveTo(w,0,w,r); s.lineTo(w,h-r);
+  s.quadraticCurveTo(w,h,w-r,h); s.lineTo(r,h); s.quadraticCurveTo(0,h,0,h-r); s.lineTo(0,r); s.quadraticCurveTo(0,0,r,0); return s;}
+const cw=scene.card.w, ch=scene.card.h, ct=scene.card.t;
+const cshape = rrShape(cw,ch,3.2);
+function planeGeo(){const g=new THREE.ShapeGeometry(cshape,6); const uv=g.attributes.uv; for(let i=0;i<uv.count;i++){uv.setXY(i,uv.getX(i)/cw,uv.getY(i)/ch);} return g;}
+const showCards = (VIEW!=='exploded' && VIEW!=='empty' && VIEW!=='detail');
+const hands = [];
+const r2=rng(5);
+let k=0;
+if(showCards) for(const cd of scene.cards){
+  const deck=[];for(const su of SUITS)for(const ra of RANKS)deck.push([ra,su]);
+  const pick=deck[(k*17+3)%52]; const rank=pick[0], suit=pick[1]; k++;
+  const grp=new THREE.Group();
+  const front=new THREE.Mesh(planeGeo(), new THREE.MeshStandardMaterial({map:cardTex(rank,suit), roughness:0.42}));
+  front.position.z = ct; front.castShadow=true; front.receiveShadow=true;
+  const back=new THREE.Mesh(planeGeo(), new THREE.MeshStandardMaterial({map:bt, roughness:0.5}));
+  back.rotation.y=Math.PI; back.position.x=cw; back.castShadow=true;
+  const edge=new THREE.Mesh(new THREE.BoxGeometry(cw-1.5,ch-1.5,ct*0.6), new THREE.MeshStandardMaterial({color:0xf2f0ea,roughness:0.6}));
+  edge.position.set(cw/2,ch/2,ct/2); grp.add(edge);
+  grp.add(front); grp.add(back);
+  // lokal kort: x langs lengde, y = u (opp langs kortet), z = w (mot spilleren)
+  const wv = cd.w0 + cd.a, uv = cd.u0;
+  const M = new THREE.Matrix4().set(
+    1,0,0, cd.x,
+    0, sn, -cs, y1 + uv*sn - wv*cs,
+    0, cs,  sn, z1 + uv*cs + wv*sn,
+    0,0,0,1);
+  grp.applyMatrix4(M);
+  root.add(grp);
+}
+
+// ---------- bord / bakgrunn ----------
+const floorMat = new THREE.MeshStandardMaterial({color:0xdcd7cf, roughness:0.95});
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(4000,4000), floorMat);
+floor.rotation.x=-Math.PI/2; floor.receiveShadow=true; S.add(floor);
+
+const key=new THREE.DirectionalLight(0xfff3e6, 2.4); key.position.set(-260,420,380); key.castShadow=true;
+key.shadow.mapSize.set(4096,4096); const sc=key.shadow.camera; sc.left=-260; sc.right=260; sc.top=260; sc.bottom=-260; sc.near=10; sc.far=1500;
+key.shadow.bias=-0.0004; key.shadow.radius=6; S.add(key);
+const fill=new THREE.DirectionalLight(0xdfe8ff, 0.6); fill.position.set(400,200,-200); S.add(fill);
+S.add(new THREE.AmbientLight(0xffffff,0.12));
+if(VIEW==='front'||VIEW==='top'){renderer.toneMappingExposure=0.6; key.intensity=1.6;}
+if(VIEW==='side'){const rk=new THREE.DirectionalLight(0xffffff,2.2); rk.position.set(600,250,250); S.add(rk);}
+if(VIEW==='back'){const rb=new THREE.DirectionalLight(0xfff3e6,2.0); rb.position.set(250,300,-500); S.add(rb);}
+if(VIEW==='detail'){const rk=new THREE.DirectionalLight(0xffffff,1.6); rk.position.set(-300,60,300); S.add(rk);}
+
+// ---------- kamera ----------
+const D_ = scene.bounds; // [L, D, H]
+const cy = 60;
+let cam;
+const target = new THREE.Vector3(0, 55, -60);
+function ortho(span){const a=W/H; const c=new THREE.OrthographicCamera(-span*a/2,span*a/2,span/2,-span/2,1,5000); return c;}
+const titles={detail:'Endestykke med sparsymbol',back:'Bakfra (motspillernes side)',player:'Spillerens synsvinkel (sittende, ca. 45° ned)',hero:'',front:'Forfra',side:'Fra siden',top:'Ovenfra',exploded:'Eksplodert visning – montering',table:'',empty:''};
+if(VIEW==='front'){cam=ortho(175); cam.position.set(0,60,800); cam.lookAt(0,60,-60);}
+else if(VIEW==='side'){cam=ortho(175); cam.position.set(800,65,-60); cam.lookAt(0,65,-60);}
+else if(VIEW==='top'){cam=ortho(210); cam.position.set(0,900,-60); cam.up.set(0,0,-1); cam.lookAt(0,0,-60);}
+else if(VIEW==='exploded'){cam=new THREE.PerspectiveCamera(19,W/H,1,5000); cam.position.set(-420,430,650); cam.lookAt(5,40,-60);}
+else if(VIEW==='empty'){cam=new THREE.PerspectiveCamera(28,W/H,1,5000); cam.position.set(-300,240,360); cam.lookAt(0,45,-55);}
+else if(VIEW==='player'){cam=new THREE.PerspectiveCamera(18,W/H,1,5000); cam.position.set(0,430,400); cam.lookAt(0,75,-55);}
+else if(VIEW==='detail'){cam=new THREE.PerspectiveCamera(24,W/H,1,5000); cam.position.set(-330,120,90); cam.lookAt(-110,45,-58);}
+else if(VIEW==='back'){cam=new THREE.PerspectiveCamera(28,W/H,1,5000); cam.position.set(260,210,-470); cam.lookAt(0,55,-55);}
+else {cam=new THREE.PerspectiveCamera(24,W/H,1,5000); cam.position.set(-300,250,390); cam.lookAt(0,58,-50);}
+document.getElementById('title').textContent = titles[VIEW]||'';
+
+renderer.render(S,cam);
+
+// ---------- etiketter (eksplodert) ----------
+if(VIEW==='exploded'){
+  const L=document.getElementById('lbl');
+  const names={F:'F  frontpanel',S1:'S1  hylle 1',R1:'R1  ryggstø 1',S2:'S2  hylle 2',R2:'R2  ryggstø 2 / bakpanel',capL:'Endestykke VENSTRE',capR:'Endestykke HØYRE',ROD:'Stålstang Ø10 (skjult vekt)'};
+  root.updateMatrixWorld(true);
+  for(const [n,obj] of Object.entries(panelGroup)){
+    const box=new THREE.Box3().setFromObject(obj); const c=box.getCenter(new THREE.Vector3());
+    if(n==='capL'||n==='capR'){c.y=box.max.y+12;}
+    else if(n==='ROD'){c.x=box.max.x+10; }
+    else {const off={F:30,S1:95,R1:160,S2:60,R2:120}[n]||40; c.x=box.min.x+off; c.y=box.max.y+4;}
+    const v=c.clone().project(cam);
+    const d=document.createElement('div'); d.textContent=names[n];
+    d.style.left=((v.x+1)/2*W)+'px'; d.style.top=((1-v.y)/2*H)+'px'; L.appendChild(d);
+  }
+}
+window.__done=true;
+</script></body></html>

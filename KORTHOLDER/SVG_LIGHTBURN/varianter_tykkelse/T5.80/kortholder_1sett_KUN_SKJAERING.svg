@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="248.000mm" height="241.024mm" viewBox="0 0 248.000 241.024">
+<title>Kortholder 1 sett T=5.80 kerf=0.15</title>
+<path d="M4.925,4.925 H243.075 V86.676 H4.925 Z" fill="none" stroke="#FF0000" stroke-width="0.1"/>
+<path d="M4.925,90.676 H243.075 V144.626 H4.925 Z" fill="none" stroke="#FF0000" stroke-width="0.1"/>
+<path d="M4.925,148.626 H243.075 V192.976 H4.925 Z" fill="none" stroke="#FF0000" stroke-width="0.1"/>
+<path d="M4.925,196.976 H243.075 V223.949 H4.925 Z" fill="none" stroke="#FF0000" stroke-width="0.1"/>
+<path d="M4.925,227.949 H243.075 V236.099 H4.925 Z" fill="none" stroke="#FF0000" stroke-width="0.1"/>
+</svg>

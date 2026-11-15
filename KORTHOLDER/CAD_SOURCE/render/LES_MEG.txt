@@ -1,0 +1,10 @@
+Rendering (Three.js i hodeløs Chromium) – bruker den faktiske CAD-geometrien
+fra RENDER/_scene (genereres av kortholder.py).
+
+  npm install three@0.160.0 playwright
+  mkdir serve && cd serve
+  ln -s ../node_modules/three three
+  ln -s ../../../RENDER/_scene _scene
+  ln -s ../render.html render.html
+  python3 -m http.server 8765 &
+  node ../shoot.js hero,player,front,side,top,exploded,back,empty,detail ./

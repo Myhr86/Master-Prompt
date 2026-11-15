@@ -1,0 +1,327 @@
+{
+  "log": [
+    "Profil: ekte buer (Sketch-fillet R4.0)",
+    "Ytterkant: fillet R2.0 OK",
+    "Innerkant: fas 0.6 OK",
+    "Lommefas 0.5 mm (2 trinn) OK",
+    "Stanghull Ø10.50 x 8 i (y=34.5, z=8.2)",
+    "Sparsymbol: høyde 39.8 mm, dybde 1.0 mm"
+  ],
+  "meshes": {
+    "F": {
+      "watertight": true,
+      "volume_cm3": 38.69,
+      "bounds": [
+        [
+          6.0,
+          5.27,
+          5.5
+        ],
+        [
+          244.0,
+          20.18,
+          33.01
+        ]
+      ]
+    },
+    "S1": {
+      "watertight": true,
+      "volume_cm3": 11.42,
+      "bounds": [
+        [
+          6.0,
+          12.65,
+          7.55
+        ],
+        [
+          244.0,
+          22.22,
+          15.93
+        ]
+      ]
+    },
+    "R1": {
+      "watertight": true,
+      "volume_cm3": 77.11,
+      "bounds": [
+        [
+          6.0,
+          20.17,
+          5.5
+        ],
+        [
+          244.0,
+          44.28,
+          58.3
+        ]
+      ]
+    },
+    "S2": {
+      "watertight": true,
+      "volume_cm3": 62.83,
+      "bounds": [
+        [
+          6.0,
+          40.17,
+          29.92
+        ],
+        [
+          244.0,
+          83.57,
+          50.61
+        ]
+      ]
+    },
+    "R2": {
+      "watertight": true,
+      "volume_cm3": 116.81,
+      "bounds": [
+        [
+          6.0,
+          73.38,
+          5.5
+        ],
+        [
+          244.0,
+          107.0,
+          84.42
+        ]
+      ]
+    },
+    "CAP_L": {
+      "watertight": true,
+      "volume_cm3": 65.68,
+      "bounds": [
+        [
+          -0.0,
+          -0.0,
+          -0.0
+        ],
+        [
+          14.0,
+          112.27,
+          89.7
+        ]
+      ]
+    },
+    "CAP_R": {
+      "watertight": true,
+      "volume_cm3": 65.68,
+      "bounds": [
+        [
+          236.0,
+          -0.0,
+          -0.0
+        ],
+        [
+          250.0,
+          112.27,
+          89.7
+        ]
+      ]
+    },
+    "STANG": {
+      "watertight": true,
+      "volume_cm3": 18.58,
+      "bounds": [
+        [
+          6.5,
+          29.48,
+          3.25
+        ],
+        [
+          243.5,
+          39.47,
+          13.25
+        ]
+      ]
+    }
+  },
+  "interference_mm3_parts": {},
+  "interference_mm3_cards": {},
+  "pocket_contains_wood": true,
+  "pocket_clearance_min_max": [
+    0.2,
+    0.682
+  ],
+  "cap_wall_min_mm": 4.3,
+  "rod_center_yz": [
+    34.47,
+    8.25
+  ],
+  "rod_clearance_to_wood_mm": 2.2,
+  "rod_hole_wall_to_outside_mm": 3.0,
+  "rod_hole_wall_to_pocket_mm": 1.75,
+  "card_pitch_mm": 13.0,
+  "cards_total": 26,
+  "visible_strip_per_card_mm": 13.0,
+  "front_stack_thickness_max_mm": 3.9,
+  "front_channel_mm": 8.0,
+  "channel_reserve_mm": 4.1,
+  "card_twist_deg_max_(stiv_stabelmodell)": 0.0,
+  "back_row_visible_mm_vs_view_angle": {
+    "15": 37.3,
+    "20": 42.0,
+    "25": 46.7,
+    "30": 51.5,
+    "35": 56.4,
+    "40": 61.6,
+    "45": 67.1,
+    "50": 73.1,
+    "55": 79.7,
+    "60": 87.2
+  },
+  "support_front_cards_pct": 54.5,
+  "support_back_cards_pct": 59.1,
+  "overall_LxDxH_mm": [
+    250.0,
+    112.28,
+    89.7
+  ],
+  "card_top_z_mm": 119.6,
+  "mass_g": {
+    "tre": 209,
+    "endestykker": 103,
+    "kort": 47,
+    "staalstang": 146,
+    "total": 505
+  },
+  "without_rod": {
+    "total_g": 359,
+    "push_force_to_tip_back_at_card_top_N": 1.27,
+    "tip_angle_backward_deg": 48.6
+  },
+  "com_yz_mm": [
+    52.9,
+    29.5
+  ],
+  "footprint_y_mm": [
+    8.3,
+    103.6
+  ],
+  "tip_angle_forward_deg": 56.5,
+  "tip_angle_backward_deg": 59.8,
+  "push_force_to_tip_back_at_card_top_N": 2.1,
+  "push_force_to_tip_fwd_at_card_top_N": 1.85,
+  "wood_length_mm": 238.0,
+  "ALL_OK": true,
+  "svg_files": {
+    "kortholder_1sett.svg": [
+      248.0,
+      241.4970715664167
+    ],
+    "kortholder_1sett_KUN_SKJAERING.svg": [
+      248.0,
+      241.4970715664167
+    ],
+    "kortholder_2sett_400x400.svg": [
+      400.0,
+      400.0,
+      {
+        "x_max": 387.1764882866899,
+        "y_max": 328.1176548461435
+      }
+    ]
+  },
+  "spade_height_mm": 39.8,
+  "spade_bottom_center_wu": [
+    -27.497,
+    2.357,
+    39.758
+  ],
+  "y1_z1": [
+    22.2237,
+    13.1903
+  ],
+  "feet_y_rel": [
+    -3.932,
+    71.339
+  ],
+  "params": {
+    "T": 6.0,
+    "KERF": 0.15,
+    "CLR": 0.2,
+    "L": 250.0,
+    "THETA": 20.0,
+    "CARD_W": 63.0,
+    "CARD_H": 88.0,
+    "CARD_T": 0.3,
+    "N_ROW": 13,
+    "END_GAP": 1.5,
+    "C1": 8.0,
+    "LIP1": 16.0,
+    "DU": 42.0,
+    "LIP2": 6.0,
+    "D": 50.0,
+    "H2": 52.0,
+    "Z_CLEAR": 5.5,
+    "ROD_D": 10.0,
+    "ROD_HOLE_CLR": 0.25,
+    "ROD_HOLE_DEPTH": 8.0,
+    "RHO_STEEL": 0.00785,
+    "M": 5.0,
+    "T_CAP": 14.0,
+    "POCKET": 8.0,
+    "R_PROFILE": 4.0,
+    "R_EDGE": 2.0,
+    "CH_INNER": 0.6,
+    "CH_POCKET": 0.5,
+    "RELIEF_R": 0.7,
+    "SPADE_H": 40.0,
+    "SPADE_DEPTH": 1.0,
+    "FOOT_D": 8.4,
+    "FOOT_DEPTH": 1.0,
+    "SHEET": 400.0,
+    "SHEET_MARGIN": 5.0,
+    "PART_GAP": 4.0,
+    "RHO_PLY": 0.00068,
+    "RHO_CAP": 0.0007874000000000001,
+    "CARD_MASS": 1.8
+  },
+  "panels": {
+    "F": {
+      "beskrivelse": "Frontpanel / front-lepp",
+      "lengde": 238.0,
+      "bredde": 27.1,
+      "tykkelse": 6.0
+    },
+    "S1": {
+      "beskrivelse": "Hylle 1 (fremre rad)",
+      "lengde": 238.0,
+      "bredde": 8.0,
+      "tykkelse": 6.0
+    },
+    "R1": {
+      "beskrivelse": "Ryggstø 1 / midtpanel",
+      "lengde": 238.0,
+      "bredde": 54.0,
+      "tykkelse": 6.0
+    },
+    "S2": {
+      "beskrivelse": "Hylle 2 (bakre rad)",
+      "lengde": 238.0,
+      "bredde": 44.0,
+      "tykkelse": 6.0
+    },
+    "R2": {
+      "beskrivelse": "Ryggstø 2 / bakpanel",
+      "lengde": 238.0,
+      "bredde": 81.8,
+      "tykkelse": 6.0
+    }
+  },
+  "cap_profile_bounds": [
+    0.0,
+    0.0,
+    112.27,
+    89.69
+  ],
+  "test_meshes": {
+    "passformramme": {
+      "watertight": true
+    },
+    "klaring_spor": {
+      "watertight": true
+    }
+  }
+}

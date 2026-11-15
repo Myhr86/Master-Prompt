@@ -1,0 +1,14 @@
+TOLERANSEANALYSE: lomme generert for T_fil, treverk med faktisk tykkelse T_reell
+(panelbredder fra laserfil, stabelen limt sammen med R1/S1-hjørnet som referanse;
+ beste plassering i lomma søkes innenfor ±0.5 mm). Positiv = luft, negativ = presspasning/kollisjon
+
+ T_fil  T_reell  min.luft[mm]  vurdering
+  6.00    5.60      -0.07     PASSER IKKE – bruk variant/regenerer
+  6.00    5.70      +0.04     STRAMT – puss/press
+  6.00    5.80      +0.08     STRAMT – puss/press
+  6.00    5.90      +0.13     OK (glidepass)
+  6.00    6.00      +0.20     OK (glidepass)
+  6.00    6.10      +0.05     STRAMT – puss/press
+  6.00    6.20      -0.24     PASSER IKKE – bruk variant/regenerer
+  6.00    6.30      -0.48     PASSER IKKE – bruk variant/regenerer
+  6.00    6.40      -0.64     PASSER IKKE – bruk variant/regenerer
