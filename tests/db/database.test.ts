@@ -300,6 +300,19 @@ run("Database: RLS, godkjenning og publiseringsvern", () => {
     await expect(as(p, O(), (c) => c.query("insert into media_assets (storage_path, kind, format) values ('x.jpg','upload','banner')"))).rejects.toThrow(/media_assets_format_check/);
   });
 
+  it("eksisterende konkurranse: et publisert innlegg kan kobles til, men innholdet forblir låst", async () => {
+    const post = await newPost();
+    await approve(post.id);
+    await as(p, O(), (c) => c.query("select claim_post_for_publishing($1,'live')", [post.id]));
+    await as(p, O(), (c) => c.query("update posts set status='PUBLISHED', facebook_post_id='9_9', published_at=now() where id=$1", [post.id]));
+    const cid = await as(p, O(), (c) =>
+      c.query("insert into contests (title, prize, starts_at, ends_at, announce_at, status) values ('Vinn', 'Flis', now() - interval '6 day', now() + interval '1 day', now() + interval '1 day 1 hour', 'aktiv') returning id").then((r) => r.rows[0].id),
+    );
+    await as(p, O(), (c) => c.query("update posts set contest_id=$2, contest_role='kunngjoring' where id=$1", [post.id, cid]));
+    expect((await get(post.id)).contest_id).toBe(cid);
+    await expect(as(p, O(), (c) => c.query("update posts set content='endret', contest_id=null where id=$1", [post.id]))).rejects.toThrow(/Publiserte innlegg kan ikke endres/);
+  });
+
   it("sporingskoder: standardverdier og validering", async () => {
     const row = await as(p, O(), (c) => c.query("select utm_enabled, utm_source, utm_medium from business_settings").then((r) => r.rows[0]));
     expect(row).toEqual({ utm_enabled: true, utm_source: "facebook", utm_medium: "social" });

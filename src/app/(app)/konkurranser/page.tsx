@@ -7,6 +7,7 @@ import { integrations } from "@/lib/env";
 import { formatShortDateTime, osloParts, addDays } from "@/lib/dates";
 import { Badge, Card, EmptyState, Notice, PageHeader } from "@/components/ui";
 import { ContestForm } from "./contest-form";
+import { RegisterExistingForm } from "./register-existing-form";
 import { CONTEST_STATUS } from "@/lib/contests/status";
 
 export const metadata: Metadata = { title: "Konkurranser" };
@@ -16,11 +17,25 @@ export const maxDuration = 300;
 export default async function ContestsPage() {
   await requireOwnerPage();
   const supabase = await createClient();
-  const [{ data, error }, products, settings] = await Promise.all([
+  const [{ data, error }, products, settings, candidatesRes] = await Promise.all([
     supabase.from("contests").select("id, title, prize, starts_at, ends_at, status, winners").order("created_at", { ascending: false }).limit(50),
     getProducts({ activeOnly: true }),
     getSettings(),
+    // Innlegg i appen som ser ut som konkurranser, men ikke er koblet til en.
+    supabase
+      .from("posts")
+      .select("id, title, content, status, scheduled_at, published_at, facebook_post_url")
+      .is("contest_id", null)
+      .or("post_type.eq.konkurranse,title.ilike.*konkurranse*,content.ilike.*konkurranse*,title.ilike.*vinn*")
+      .neq("status", "REJECTED")
+      .order("created_at", { ascending: false })
+      .limit(20),
   ]);
+  const candidates = (candidatesRes.data ?? []).map((p) => ({
+    id: p.id,
+    label: `${(p.title || p.content).slice(0, 60)} – ${p.status === "PUBLISHED" ? "publisert" : "ikke publisert"}${p.published_at || p.scheduled_at ? ` ${new Date(p.published_at ?? p.scheduled_at!).toLocaleDateString("nb-NO", { timeZone: "Europe/Oslo" })}` : ""}`,
+    facebookUrl: p.facebook_post_url,
+  }));
   const today = osloParts(new Date()).dateKey;
   const time = settings.preferred_times[0] ?? "19:00";
   return (
@@ -63,6 +78,8 @@ export default async function ContestsPage() {
             </ul>
           )}
         </section>
+        <div className="flex flex-col gap-6">
+        <RegisterExistingForm candidates={candidates} defaultEnd={`${addDays(today, 1)}T12:00`} />
         <Card className="p-5">
           <h2 className="text-lg">Ny konkurranse</h2>
           <ContestForm
@@ -72,6 +89,7 @@ export default async function ContestsPage() {
             defaults={{ start: `${addDays(today, 1)}T${time}`, end: `${addDays(today, 8)}T21:00`, announce: `${addDays(today, 9)}T12:00` }}
           />
         </Card>
+        </div>
       </div>
     </div>
   );

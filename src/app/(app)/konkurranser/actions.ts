@@ -178,3 +178,135 @@ export async function deleteContest(id: string): Promise<ActionResult> {
     return toActionError(err, "deleteContest");
   }
 }
+
+const existingSchema = z
+  .object({
+    title: z.string().trim().min(3, "Skriv en tittel").max(200),
+    prize: z.string().trim().min(3, "Beskriv premien").max(500),
+    question: z.string().trim().max(300).transform((v) => v || null),
+    entry_method: z.enum(["kommentar", "kommentar_like"]),
+    min_age: z.coerce.number().int().min(13).max(99),
+    region: z.string().trim().min(2).max(100),
+    starts_at: z.union([local, z.literal("")]),
+    ends_at: local.transform(toUtc),
+    announce_at: z.union([local, z.literal("")]),
+    winner_count: z.coerce.number().int().min(1).max(10),
+    delivery_note: z.string().trim().max(300).transform((v) => v || null),
+    existing_post_id: z.union([z.string().uuid(), z.literal("")]).transform((v) => v || null),
+    facebook_url: z
+      .string()
+      .trim()
+      .transform((v) => v || null)
+      .refine((v) => v === null || /^https:\/\/(www\.|m\.|web\.)?(facebook|fb)\.com\//i.test(v), "Lenken må være til et innlegg på facebook.com"),
+  })
+  .transform((c) => {
+    const ends = new Date(c.ends_at);
+    const starts = c.starts_at ? toUtc(c.starts_at) : new Date(Math.min(Date.now(), ends.getTime()) - 7 * 864e5).toISOString();
+    const announce = c.announce_at ? toUtc(c.announce_at) : new Date(ends.getTime() + 3600_000).toISOString();
+    return { ...c, starts_at: starts, announce_at: announce };
+  })
+  .refine((c) => new Date(c.starts_at) < new Date(c.ends_at), { message: "Fristen må være etter starten." })
+  .refine((c) => new Date(c.ends_at) <= new Date(c.announce_at), { message: "Vinneren kan ikke kunngjøres før fristen." });
+
+/**
+ * Registrerer en konkurranse som allerede er kunngjort (laget som vanlig
+ * innlegg i appen eller direkte på Facebook), slik at vinneren kan trekkes og
+ * kunngjøres her. Lager kun vinnerinnlegget – ingen ny kunngjøring.
+ */
+export async function registerExistingContest(_prev: ActionResult<{ id: string }> | undefined, fd: FormData): Promise<ActionResult<{ id: string }>> {
+  try {
+    const owner = await requireOwner();
+    const keys = ["title", "prize", "question", "entry_method", "min_age", "region", "starts_at", "ends_at", "announce_at", "winner_count", "delivery_note", "existing_post_id", "facebook_url"];
+    const input = existingSchema.parse(Object.fromEntries(keys.map((k) => [k, String(fd.get(k) ?? "")])));
+    const settings = await getSettings();
+    const supabase = await createClient();
+
+    // Et eksisterende innlegg i appen kobles til konkurransen.
+    let linkedPost: { id: string; facebook_post_url: string | null; product_id: string | null } | null = null;
+    if (input.existing_post_id) {
+      const { data } = await supabase.from("posts").select("id, facebook_post_url, product_id, contest_id").eq("id", input.existing_post_id).maybeSingle();
+      if (!data) throw new UserFacingError("Fant ikke innlegget du valgte.");
+      if (data.contest_id) throw new UserFacingError("Innlegget er allerede koblet til en konkurranse.");
+      linkedPost = data;
+    }
+
+    const c: ContestInput = {
+      title: input.title,
+      prize: input.prize,
+      question: input.question,
+      entry_method: input.entry_method,
+      min_age: input.min_age,
+      region: input.region,
+      starts_at: input.starts_at,
+      ends_at: input.ends_at,
+      announce_at: input.announce_at,
+      winner_count: input.winner_count,
+      delivery_note: input.delivery_note,
+      business_name: settings.business_name,
+    };
+    const fbUrl = input.facebook_url ?? linkedPost?.facebook_post_url ?? null;
+    const rules = `${fbUrl ? `Konkurranseinnlegg: ${fbUrl}\n` : ""}Registrert i appen etter at konkurransen ble kunngjort. Vilkårene under er appens oppsummering – vilkårene i det opprinnelige innlegget gjelder.\n\n${buildRulesText(c)}`;
+    const ended = new Date(input.ends_at).getTime() <= Date.now();
+    const { data: contest, error } = await supabase
+      .from("contests")
+      .insert({
+        title: input.title,
+        prize: input.prize,
+        prize_product_id: linkedPost?.product_id ?? null,
+        question: input.question,
+        entry_method: input.entry_method,
+        min_age: input.min_age,
+        region: input.region,
+        starts_at: input.starts_at,
+        ends_at: input.ends_at,
+        announce_at: input.announce_at,
+        winner_count: input.winner_count,
+        delivery_note: input.delivery_note,
+        rules_text: rules,
+        status: ended ? "avsluttet" : "aktiv",
+      })
+      .select("id")
+      .single();
+    if (error) throw hint(error) ?? error;
+
+    if (linkedPost) {
+      const { error: lErr } = await supabase.from("posts").update({ contest_id: contest.id, contest_role: "kunngjoring" }).eq("id", linkedPost.id);
+      if (lErr) throw hint(lErr) ?? lErr;
+    }
+
+    // Vinnerinnlegget (venter på godkjenning; navnet settes inn ved trekning).
+    let winner = templateContestPosts(c).find((p) => p.role === "vinner")!;
+    let model: string | null = null;
+    if (integrations().anthropic) {
+      try {
+        const gen = await generateContestPosts(c, null, callClaudeStructured, settings.ai_model);
+        winner = gen.posts.find((p) => p.role === "vinner") ?? winner;
+        model = gen.model;
+      } catch {
+        /* malen brukes hvis Claude ikke svarer */
+      }
+    }
+    const { error: wErr } = await supabase.from("posts").insert({
+      id: randomUUID(),
+      title: winner.title,
+      content: winner.content,
+      hashtags: winner.hashtags,
+      link_url: null,
+      post_type: "konkurranse",
+      verification_notes: winner.warnings,
+      scheduled_at: input.announce_at,
+      status: model ? "PENDING_APPROVAL" : "DRAFT",
+      generated_by: model ? "ai" : "owner",
+      ai_model: model,
+      contest_id: contest.id,
+      contest_role: "vinner",
+    });
+    if (wErr) throw hint(wErr) ?? wErr;
+
+    await audit("contest.registered_existing", { actorId: owner.id, entity: "contest", entityId: contest.id, details: { linkedPost: Boolean(linkedPost), facebookUrl: Boolean(fbUrl) } });
+    revalidatePath("/", "layout");
+    return { ok: true, message: "Konkurransen er registrert.", data: { id: contest.id } };
+  } catch (err) {
+    return toActionError(err, "registerExistingContest");
+  }
+}

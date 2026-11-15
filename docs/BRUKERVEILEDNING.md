@@ -103,6 +103,8 @@ Hvis noe går galt, får innlegget status **Feilet** med en forklaring, og du ka
 3. Når fristen har gått ut: kopier navnene til deltakerne fra kommentarfeltet på Facebook, lim dem inn under **Trekk vinner**, ett navn per linje, og trykk knappen. Navnet settes automatisk inn i vinnerinnlegget.
 4. Kontakt vinneren, og godkjenn vinnerinnlegget.
 
+**Konkurranse som allerede er lagt ut** (som vanlig innlegg eller direkte på Facebook): bruk **Registrer eksisterende konkurranse** øverst på siden. Velg innlegget eller lim inn lenken, og fyll inn premie og frist. Da kan du trekke vinneren i appen og få et vinnerinnlegg.
+
 Facebook tillater ikke at folk må dele innlegget eller tagge venner for å delta. Appen sier fra hvis teksten inneholder slike krav.
 
 ## 8. Statistikk
