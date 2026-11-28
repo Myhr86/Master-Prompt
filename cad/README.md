@@ -1,0 +1,54 @@
+# Parametriske 3D-printmodeller (CadQuery)
+
+Lokal generering av STEP- og STL-filer med geometrisk validering. Alt er gratis og åpen kildekode
+(CadQuery og OpenCascade).
+
+## Oppsett (én gang)
+
+Krever Python 3.11–3.13 og [uv](https://docs.astral.sh/uv/).
+
+```bash
+cd cad
+uv sync
+```
+
+## Bruk
+
+```bash
+uv run build.py all                                  # alle presets
+uv run build.py l_bracket_m4 --set length=60         # overstyr en parameter
+uv run build.py tile_stand_20x20x8 --set clearance=0.4
+uv run build.py tile_stand --params                  # vis alle parametere
+uv run pytest                                        # tester
+```
+
+Hver modell gir én linje, for eksempel:
+`OK   l_bracket_m4 bbox=40.00x20.00x40.00mm vol=5.73cm3 -> out/l_bracket_m4.{step,stl,svg}`.
+Ugyldige mål gir `FEIL …` og avslutningskode 1.
+
+**Forhåndsvisning:** åpne `out/index.html` i nettleseren. Siden viser alle SVG-visningene.
+Vil du se modellen interaktivt i 3D, kan du bruke `ocp-vscode` i VS Code, eller åpne STL-filen i sliceren.
+
+## Validering
+
+Hver bygging sjekker at:
+- modellen er én enkelt solid, er gyldig (BRepCheck) og er vanntett (ingen frie kanter)
+- de ytre målene og volumet stemmer med en uavhengig analytisk beregning
+- veggene er minst 3 × dysediameteren tykke, og at det er nok kantavstand og plass til forsenkningene
+  (`check()` i hver modell)
+
+## Modeller
+
+| Preset | Modell | Merknad |
+|---|---|---|
+| `l_bracket_m4` | L-brakett, 2 forsenkede M4-hull per vinge, bredde 20 | Hull 4,5 mm (ISO 273 medium), senk 8,4 mm/90° (ISO 7046-1). Lengde, høyde og tykkelse er eksempelverdier. |
+| `clearance_coupon_8mm` | Testbit med spor 8,2–8,6 mm | 1–5 prikker = klaring 0,2–0,6 mm |
+| `tile_stand_20x20x8` | Stativ for én flis 20×20×8, 70° | `clearance` må bekreftes med testbiten |
+
+### Flisstativet: slik går du fram
+1. Mål flisens tykkeste punkt med skyvelære. Er den ikke 8,0 mm, endre `tile_thickness` i både
+   `presets/clearance_coupon_8mm.toml` og `presets/tile_stand_20x20x8.toml`.
+2. Print `clearance_coupon_8mm`. Det tar noen minutter.
+3. Finn sporet der flisen sitter godt uten å måtte presses inn. Tell prikkene og sett tilhørende
+   `clearance` i `presets/tile_stand_20x20x8.toml`.
+4. Kjør `uv run build.py tile_stand_20x20x8` og print. Legg stativet med bunnen ned, uten support.

@@ -1,0 +1,7 @@
+# Testbit for klaring til fliser på 8 mm. Print denne før stativet.
+model = "clearance_coupon"
+
+[params]
+tile_thickness = 8.0
+clearances = [0.2, 0.3, 0.4, 0.5, 0.6]
+nozzle = 0.4

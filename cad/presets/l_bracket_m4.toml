@@ -1,0 +1,15 @@
+# L-brakett, M4 senkeskrue, 2 hull per vinge, bredde 20, dyse 0,4.
+# length, height og thickness er eksempelverdier. Juster dem etter behov.
+model = "l_bracket"
+
+[params]
+length = 40.0
+height = 40.0
+width = 20.0
+thickness = 4.0
+holes_per_leg = 2
+hole_d = 4.5      # ISO 273 medium klaring for M4
+csk_d = 8.4       # ISO 7046-1 dk teoretisk maks for M4
+csk_angle = 90.0
+inner_fillet = 3.0
+nozzle = 0.4
