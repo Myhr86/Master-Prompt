@@ -326,8 +326,12 @@ $("save").addEventListener("click", async () => {
 const wiz = $("wiz");
 let W = { description: "", plan: null, job: null };
 const api = async (url, body) => {
-  const res = await fetch(url, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {});
-  const j = await res.json();
+  let res;
+  try { res = await fetch(url, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {}); }
+  catch { throw new Error("Får ikke kontakt med serveren. Kjører Start CAD-vinduet fortsatt?"); }
+  if (res.status === 404 && url.startsWith("api/ai/")) throw new Error("Serveren kjører en eldre versjon enn siden. Lukk Start CAD-vinduet og start det på nytt.");
+  let j;
+  try { j = await res.json(); } catch { throw new Error(`Uventet svar fra serveren (${res.status}). Start CAD på nytt.`); }
   if (!res.ok || j.ok === false && j.errors) throw new Error((j.errors || [res.statusText]).join("; "));
   return j;
 };
@@ -350,7 +354,7 @@ async function poll(id, onUpdate) {
 
 async function wizStart() {
   step(1);
-  const st = await api("api/ai/status").catch(() => ({ available: false, help: "Får ikke kontakt med serveren." }));
+  const st = await api("api/ai/status").catch((e) => ({ available: false, help: e.message }));
   body(`<p class="muted" style="font-size:13px">Beskriv hva du trenger, med mål du kjenner. Claude Code på PC-en din foreslår hvilke mål som trengs, og bygger deretter modellen. AI brukes bare her. Etterpå justerer du mål uten AI.</p>
     <textarea id="desc" placeholder="F.eks.: Holder til dåpsplate. Rund plate, Ø 22 cm, kanten er 7 mm tykk. Skal stå på en hylle, lent litt bakover."></textarea>
     ${st.available ? "" : `<div class="status err">${esc(st.help)}</div>`}
