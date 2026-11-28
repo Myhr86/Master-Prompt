@@ -18,6 +18,17 @@ from cadlib.rules import min_wall, shoelace
 
 VIEWS = ("iso", "side")
 
+TITLE = "Flisstativ"
+LABELS = {
+    "tile_thickness": "Flistykkelse (med maling)", "tile_height": "Flishøyde", "clearance": "Klaring",
+    "angle": "Vinkel flisen hviler i", "compensate_play": "Kompenser for slark",
+    "lead_in": "Fasing på sporkanter", "slot_depth": "Spordybde", "width": "Bredde", "floor": "Bunntykkelse",
+    "front_wall": "Frontvegg", "back_wall": "Bakvegg", "nozzle": "Dysediameter",
+    "wall_lines": "Perimeterlinjer (min. vegg)",
+}
+
+ADVANCED = {"compensate_play", "floor", "front_wall", "back_wall", "width", "tile_height"}
+
 
 @dataclass
 class Params:
@@ -147,7 +158,11 @@ def expected_volume(p: Params) -> float:
     return p.width * (g["D"] * g["H"] - slot_area - chamfers)
 
 
-def info(p: Params) -> str:
+def info(p: Params) -> dict:
     g = _geom(p)
-    return (f"spor={g['s']:.2f}mm sporvinkel={g['slot_angle']:.1f} "
-            f"flis_hviler={g['rest_angle']:.1f}grader synlig_flis~{p.tile_height - p.slot_depth:.0f}mm")
+    return {
+        "Sporbredde": f"{g['s']:.2f} mm",
+        "Sporvinkel": f"{g['slot_angle']:.1f}°",
+        "Flisen hviler i": f"{g['rest_angle']:.1f}°",
+        "Synlig flis": f"ca. {p.tile_height - p.slot_depth:.0f} mm",
+    }

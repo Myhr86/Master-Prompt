@@ -14,6 +14,16 @@ from cadlib.rules import min_wall
 
 VIEWS = ("iso", "front")
 
+TITLE = "Klaringstest"
+LABELS = {
+    "tile_thickness": "Flistykkelse (med maling)", "clearances": "Klaringer å teste",
+    "slot_depth": "Spordybde", "floor": "Bunntykkelse", "wall": "Veggtykkelse", "depth": "Dybde",
+    "dot_d": "Prikkdiameter", "dot_depth": "Prikkdybde", "nozzle": "Dysediameter",
+    "wall_lines": "Perimeterlinjer (min. vegg)",
+}
+
+ADVANCED = {"floor", "wall", "depth", "dot_d", "dot_depth"}
+
 
 @dataclass
 class Params:
@@ -78,5 +88,5 @@ def expected_volume(p: Params) -> float:
     return v
 
 
-def info(p: Params) -> str:
-    return "prikker->klaring " + " ".join(f"{i + 1}:{c}" for i, c in enumerate(p.clearances))
+def info(p: Params) -> dict:
+    return {f"{i + 1} prikk{'er' if i else ''}": f"{c} mm klaring" for i, c in enumerate(p.clearances)}

@@ -36,44 +36,70 @@ def _convert(tp, v):
     return tp(v)
 
 
-def load(target: str, overrides: list[str]):
+def resolve(target: str) -> tuple[str, dict]:
+    """Preset-navn eller modellnavn -> (modellnavn, parameterverdier fra preset)."""
     preset = PRESETS / f"{target}.toml"
     if preset.exists():
-        data = tomllib.loads(preset.read_text())
-        model_name, values = data["model"], dict(data.get("params", {}))
-    else:
-        model_name, values = target, {}
+        data = tomllib.loads(preset.read_text(encoding="utf-8"))
+        return data["model"], dict(data.get("params", {}))
+    return target, {}
+
+
+def make(model_name: str, values: dict):
+    """Bygg Params fra (delvis) ordbok. Kaster ValueError ved ukjente/ugyldige verdier."""
+    if not (ROOT / "models" / f"{model_name}.py").exists():
+        raise ValueError(f"ukjent modell eller preset: {model_name}")
     mod = importlib.import_module(f"models.{model_name}")
     hints = typing.get_type_hints(mod.Params)
+    unknown = set(values) - set(hints)
+    if unknown:
+        raise ValueError(f"ukjente parametere for {model_name}: {', '.join(sorted(unknown))}")
+    try:
+        return mod, mod.Params(**{k: _convert(hints[k], v) for k, v in values.items()})
+    except (TypeError, ValueError) as ex:
+        raise ValueError(f"ugyldig verdi: {ex}") from None
+
+
+def load(target: str, overrides: list[str]):
+    model_name, values = resolve(target)
     for o in overrides:
         k, _, v = o.partition("=")
         values[k.strip()] = v.strip()
-    unknown = set(values) - set(hints)
-    if unknown:
-        raise SystemExit(f"FEIL ukjente parametere for {model_name}: {', '.join(sorted(unknown))}")
-    params = mod.Params(**{k: _convert(hints[k], v) for k, v in values.items()})
+    try:
+        mod, params = make(model_name, values)
+    except ValueError as ex:
+        raise SystemExit(f"FEIL {ex}") from None
     stem = target + "".join(f"__{o.replace('=', '-')}" for o in overrides)
     return mod, params, stem
 
 
-def run(target: str, overrides: list[str], out: Path) -> bool:
-    mod, p, stem = load(target, overrides)
-    errs = mod.check(p)
-    if errs:
-        print(f"FEIL {stem}: " + "; ".join(errs))
-        return False
+def build_one(mod, p, stem: str, out: Path) -> dict:
+    """Sjekk, bygg, valider og eksporter. Returnerer resultat som ordbok."""
+    res = {"ok": False, "stem": stem, "errors": [], "bbox": None, "volume": None, "info": {}, "files": []}
+    res["errors"] = mod.check(p)
+    if res["errors"]:
+        return res
     shape = mod.build(p)
     rep = validate(shape, mod.expected_bbox(p), mod.expected_volume(p))
-    bx, by, bz = rep.bbox
-    head = "OK  " if rep.ok else "FEIL"
-    extra = f" {mod.info(p)}" if hasattr(mod, "info") else ""
-    line = f"{head} {stem} bbox={bx:.2f}x{by:.2f}x{bz:.2f}mm vol={rep.volume / 1000:.2f}cm3{extra}"
-    if not rep.ok:
-        print(line + " | " + "; ".join(rep.errors))
+    res.update(bbox=list(rep.bbox), volume=rep.volume, errors=rep.errors,
+               info=mod.info(p) if hasattr(mod, "info") else {})
+    if rep.ok:
+        files = export_all(shape, out / stem, getattr(mod, "VIEWS", ("iso",)))
+        res.update(ok=True, files=[f.name for f in files])
+    return res
+
+
+def run(target: str, overrides: list[str], out: Path) -> bool:
+    mod, p, stem = load(target, overrides)
+    r = build_one(mod, p, stem, out)
+    if r["bbox"] is None:
+        print(f"FEIL {stem}: " + "; ".join(r["errors"]))
         return False
-    export_all(shape, out / stem, getattr(mod, "VIEWS", ("iso",)))
-    print(f"{line} -> {out.name}/{stem}.{{step,stl,svg}}")
-    return True
+    bx, by, bz = r["bbox"]
+    extra = "".join(f" {k.replace(' ', '_')}={v.replace(' ', '')}" for k, v in r["info"].items())
+    line = f"{'OK  ' if r['ok'] else 'FEIL'} {stem} bbox={bx:.2f}x{by:.2f}x{bz:.2f}mm vol={r['volume'] / 1000:.2f}cm3{extra}"
+    print(line + (f" -> {out.name}/{stem}.{{step,stl,svg}}" if r["ok"] else " | " + "; ".join(r["errors"])))
+    return r["ok"]
 
 
 def main() -> int:

@@ -15,6 +15,16 @@ from cadlib.rules import csk_cutter, csk_depth, csk_volume_in, min_wall
 
 VIEWS = ("iso", "front")
 
+TITLE = "L-brakett"
+LABELS = {
+    "length": "Lengde, liggende vinge", "height": "Høyde, stående vinge", "width": "Bredde",
+    "thickness": "Tykkelse", "holes_per_leg": "Hull per vinge", "hole_d": "Hulldiameter",
+    "csk_d": "Senkediameter", "csk_angle": "Senkevinkel", "inner_fillet": "Innvendig avrunding",
+    "nozzle": "Dysediameter", "wall_lines": "Perimeterlinjer (min. vegg)",
+}
+
+ADVANCED = {"hole_d", "csk_d", "csk_angle"}  # standardmål for M4, se kommentarer
+
 
 @dataclass
 class Params:

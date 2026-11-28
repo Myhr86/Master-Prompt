@@ -8,4 +8,6 @@ Målet er lavt tokenforbruk. Brukeren justerer parametere og bygger selv.
   standard i en kommentar. Ikke gjett dem. Spør heller.
 - Ny modell = `models/<navn>.py` med `Params` (dataclass), `check`, `build`, `expected_bbox`,
   `expected_volume` (analytisk), valgfritt `VIEWS` og `info`, + preset i `presets/` + test.
+- Nettsiden: `ui/server.py` + `ui/index.html`. Skjemaet lages automatisk fra `Params`, `TITLE`, `LABELS`
+  og `ADVANCED` i hver modell. Ikke les `ui/vendor/`.
 - Endre mål i `presets/*.toml`. Ikke endre standardverdiene i modellene for én bestemt jobb.

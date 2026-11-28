@@ -12,7 +12,20 @@ cd cad
 uv sync
 ```
 
-## Bruk
+## Enklest: CAD-verkstedet i nettleseren
+
+Dobbeltklikk **`Start CAD.bat`** på Windows eller **`Start CAD.command`** på Mac og Linux. Da åpnes en side i
+nettleseren der du kan:
+- velge en modell eller et lagret oppsett
+- endre mål i skjemaet (modellen oppdateres automatisk)
+- rotere og zoome i en 3D-visning
+- laste ned STL og STEP
+- lagre målene som et nytt oppsett i `presets/`
+
+Siden kjører bare på din egen maskin (127.0.0.1). Lukk vinduet for å stoppe den. Første gang tar
+oppstarten litt tid, fordi CadQuery lastes ned. 3D-visningen bruker three.js 0.160.0 fra `ui/vendor/` (MIT-lisens).
+
+## Kommandolinjen
 
 ```bash
 uv run build.py all                                  # alle presets
