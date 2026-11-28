@@ -36,7 +36,7 @@ def _free_edge_count(shape: cq.Shape) -> int:
 def validate(
     shape: cq.Shape,
     expected_bbox: tuple[float, float, float] | None = None,
-    expected_volume: float | None = None,
+    expected_volume: float | tuple[float, float] | None = None,
     bbox_tol: float = 1e-3,
     vol_rel_tol: float = 1e-4,
 ) -> Report:
@@ -59,7 +59,11 @@ def validate(
         for ax, got, exp in zip("xyz", r.bbox, expected_bbox):
             if abs(got - exp) > bbox_tol:
                 r.errors.append(f"bbox {ax}={got:.4f}, forventet {exp:.4f}")
-    if expected_volume is not None:
+    if isinstance(expected_volume, tuple):
+        lo, hi = expected_volume
+        if not lo * (1 - vol_rel_tol) <= r.volume <= hi * (1 + vol_rel_tol):
+            r.errors.append(f"volum {r.volume:.3f} utenfor analytisk intervall {lo:.3f}-{hi:.3f}")
+    elif expected_volume is not None:
         rel = abs(r.volume - expected_volume) / expected_volume
         if rel > vol_rel_tol:
             r.errors.append(

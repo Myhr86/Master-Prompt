@@ -70,3 +70,27 @@ def test_wall_hanger_pocket_on_back():
 @pytest.mark.parametrize("kw", [dict(thickness=3), dict(slot_len=3), dict(hook_lip=30), dict(keyholes=6, width=40)])
 def test_wall_hanger_rejects_bad_params(kw):
     assert wall_hanger.check(wall_hanger.Params(**kw))
+
+
+@pytest.mark.parametrize("rb,rs,rf,lead", [(0, 0, 0, 0), (20, 8, 2, 1), (25, 12, 2.5, 0), (5, 3, 1, 1.5)])
+def test_plate_stand_rounding_volume(rb, rs, rf, lead):
+    p = plate_stand.Params(plate_round=False, base_corner_r=rb, support_corner_r=rs, front_round=rf, lead_in=lead)
+    _check_or_skip(plate_stand, p)
+
+
+def test_plate_stand_heavy_tile_is_stable():
+    # 20x20 cm flis, 8 mm: tyngdepunktet ligger godt innenfor foten
+    p = plate_stand.Params(plate_round=False, plate_size=200, plate_thickness=8, clearance=0.6, angle=70)
+    assert plate_stand.check(p) == []
+    from cadlib.rules import tip_angles
+    g = plate_stand._geom(p)
+    assert tip_angles(*g["com"], g["D"])[0] >= 10
+
+
+def test_tile_stand_rejects_large_tile():
+    errs = tile_stand.check(tile_stand.Params(tile_height=200))
+    assert any("ustabil" in e for e in errs)
+
+
+def test_plate_stand_rejects_short_base():
+    assert any("ustabil" in e for e in plate_stand.check(plate_stand.Params(base_extra=0)))

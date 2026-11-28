@@ -10,7 +10,7 @@ from dataclasses import dataclass
 
 import cadquery as cq
 
-from cadlib.rules import min_wall, shoelace
+from cadlib.rules import MIN_TIP_DEG, min_wall, shoelace, tip_angles
 from models.tile_stand import play_tilt
 
 VIEWS = ("iso", "side")
@@ -63,11 +63,15 @@ def _geom(p: Params) -> dict:
     ft = (p0[0] + (H - p0[1]) / u[1] * u[0], H)
     bt = (p1[0] + (H - p1[1]) / u[1] * u[0], H)
     pitch = (s + p.divider) / math.sin(a)  # horisontal avstand mellom spor
+    ra = math.radians(slot_angle - play_tilt(p.item_thickness, s, max((H - p1[1]) / u[1] - p.lead_in, 0.1)))
+    com_front = (p1[0] - p.item_thickness / 2 * math.sin(ra) + p.item_height / 2 * math.cos(ra),
+                 p1[1] + p.item_height / 2 * math.sin(ra))
     D = bt[0] + (p.slots - 1) * pitch + p.back_wall
     back_len = (H - p1[1]) / u[1] - p.lead_in
     tilt = play_tilt(p.item_thickness, s, back_len)
+    com_back = (com_front[0] + (p.slots - 1) * pitch, com_front[1])
     return dict(a=a, slot_angle=slot_angle, s=s, u=u, n=n, p0=p0, p1=p1, H=H, ft=ft, bt=bt,
-                pitch=pitch, D=D, tilt=tilt, rest=slot_angle - tilt)
+                pitch=pitch, D=D, tilt=tilt, rest=slot_angle - tilt, com_front=com_front, com_back=com_back)
 
 
 def check(p: Params) -> list[str]:
@@ -94,6 +98,9 @@ def check(p: Params) -> list[str]:
         e.append(f"lead_in {p.lead_in} for stor for veggene")
     if g["slot_angle"] > 85:
         e.append(f"sporet må vinkles {g['slot_angle']:.1f} grader: øk slot_depth eller reduser clearance")
+    tip = min(tip_angles(*g["com_back"], g["D"])[0], tip_angles(*g["com_front"], g["D"])[1])
+    if tip < MIN_TIP_DEG:
+        e.append(f"ustabil: tåler bare {tip:.0f}° vipping (min. {MIN_TIP_DEG:.0f}°); bruk Platestativ for store gjenstander")
     return e
 
 
@@ -137,4 +144,5 @@ def info(p: Params) -> dict:
     g = _geom(p)
     return {"Sporbredde": f"{g['s']:.2f} mm", "Sporvinkel": f"{g['slot_angle']:.1f}°",
             "Gjenstanden hviler i": f"{g['rest']:.1f}°",
-            "Synlig høyde": f"ca. {p.item_height - p.slot_depth:.0f} mm"}
+            "Synlig høyde": f"ca. {p.item_height - p.slot_depth:.0f} mm",
+            "Tåler vipping bakover": f"{tip_angles(*g['com_back'], g['D'])[0]:.0f}° før den velter"}

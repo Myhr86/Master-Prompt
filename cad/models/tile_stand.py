@@ -14,7 +14,7 @@ from dataclasses import dataclass
 
 import cadquery as cq
 
-from cadlib.rules import min_wall, shoelace
+from cadlib.rules import MIN_TIP_DEG, min_wall, shoelace, tip_angles
 
 VIEWS = ("iso", "side")
 
@@ -126,8 +126,12 @@ def check(p: Params) -> list[str]:
                 f"sporet må vinkles {g['slot_angle']:.1f} grader for å kompensere for klaringen "
                 f"({g['tilt']:.1f} grader slark): øk slot_depth eller reduser clearance"
             )
-        if not 0 < g["com"][0] < g["D"]:
-            e.append(f"ustabil: flisens tyngdepunkt (y={g['com'][0]:.1f}) utenfor foten (0-{g['D']:.1f})")
+        back, front = tip_angles(*g["com"], g["D"])
+        if min(back, front) < MIN_TIP_DEG:
+            e.append(
+                f"ustabil: tåler bare {min(back, front):.0f}° vipping (min. {MIN_TIP_DEG:.0f}°). "
+                f"Flisens tyngdepunkt y={g['com'][0]:.0f} mm, foten 0-{g['D']:.0f} mm. Bruk Platestativ for store fliser"
+            )
     return e
 
 
@@ -165,4 +169,5 @@ def info(p: Params) -> dict:
         "Sporvinkel": f"{g['slot_angle']:.1f}°",
         "Flisen hviler i": f"{g['rest_angle']:.1f}°",
         "Synlig flis": f"ca. {p.tile_height - p.slot_depth:.0f} mm",
+        "Tåler vipping bakover": f"{tip_angles(*g['com'], g['D'])[0]:.0f}° før den velter",
     }

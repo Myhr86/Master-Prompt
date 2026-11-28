@@ -14,7 +14,7 @@ from dataclasses import dataclass
 
 import cadquery as cq
 
-from cadlib.rules import min_wall, shoelace
+from cadlib.rules import MIN_TIP_DEG, min_wall, shoelace, tip_angles
 from models.tile_stand import play_tilt
 
 VIEWS = ("iso", "side")
@@ -25,9 +25,11 @@ LABELS = {
     "lip_depth": "Dybde på fremre kant", "support_len": "Lengde på bakre støtte",
     "support_t": "Tykkelse på bakre støtte", "width": "Bredde", "floor": "Bunntykkelse",
     "front_wall": "Tykkelse på fremre kant", "base_extra": "Ekstra fot bak", "lead_in": "Fasing",
+    "base_corner_r": "Avrunding av foten bak", "support_corner_r": "Avrunding av støtten øverst",
+    "front_round": "Avrunding av forkanten",
     "nozzle": "Dysediameter", "wall_lines": "Perimeterlinjer (min. vegg)",
 }
-ADVANCED = {"floor", "front_wall", "base_extra", "support_t", "lead_in"}
+ADVANCED = {"floor", "front_wall", "base_extra", "support_t", "lead_in", "front_round"}
 
 
 @dataclass
@@ -43,8 +45,11 @@ class Params:
     width: float = 60.0  # bredde (X)
     floor: float = 3.0
     front_wall: float = 4.0
-    base_extra: float = 10.0  # foten går så langt bak tyngdepunkt/støtte
-    lead_in: float = 1.0  # fasing på fremre kant og toppen av støtten
+    base_extra: float = 20.0  # foten går så langt bak platens tyngdepunkt (stabilitet)
+    lead_in: float = 1.0  # fasing på sporkantene (fremre kant og toppen av støtten)
+    base_corner_r: float = 20.0  # avrundede hjørner bak på foten (sett ovenfra)
+    support_corner_r: float = 8.0  # avrundede hjørner øverst på støtten
+    front_round: float = 2.0  # avrundet ytre forkant
     nozzle: float = 0.4
     wall_lines: int = 3
 
@@ -66,7 +71,7 @@ def _geom(p: Params) -> dict:
     com = add(add(p0, n, s / 2), u, p.plate_size / 2)
     D = max(pbt[0], q[0], com[0]) + p.base_extra
     poly = [(0, 0), (D, 0), (D, p.floor), q, pbt, pft, x, (0, H)]
-    return dict(a=a, u=u, n=n, s=s, p0=p0, p1=p1, H=H, ft=ft, pft=pft, pbt=pbt, x=x, com=com, D=D, poly=poly)
+    return dict(a=a, u=u, n=n, s=s, p0=p0, p1=p1, H=H, ft=ft, pft=pft, pbt=pbt, x=x, q=q, com=com, D=D, poly=poly)
 
 
 def check(p: Params) -> list[str]:
@@ -88,6 +93,15 @@ def check(p: Params) -> list[str]:
         e.append(f"support_len {p.support_len} er høyere enn platen (maks ca. {0.8 * p.plate_size:.0f})")
     if not 0 <= p.lead_in <= min(p.front_wall, p.support_t, p.lip_depth) / 2:
         e.append("lead_in for stor")
+    back, front = tip_angles(*g["com"], g["D"])
+    if min(back, front) < MIN_TIP_DEG:
+        e.append(f"ustabil: tåler bare {min(back, front):.0f}° vipping (min. {MIN_TIP_DEG:.0f}°): øk base_extra")
+    if not 0 <= p.base_corner_r <= min(p.width / 2, g["D"] - g["q"][0] - 0.5):
+        e.append(f"base_corner_r må være 0-{min(p.width / 2, g['D'] - g['q'][0] - 0.5):.0f}")
+    if not 0 <= p.support_corner_r <= min(p.width / 2 - 0.5, (p.support_len - p.lip_depth) / 2):
+        e.append("support_corner_r for stor for støtten")
+    if not 0 <= p.front_round <= min(p.front_wall - p.lead_in - 0.5, g["H"] - p.floor):
+        e.append(f"front_round må være 0-{max(p.front_wall - p.lead_in - 0.5, 0):.1f}")
     if p.plate_round:
         R = p.plate_size / 2 + p.clearance
         half_chord = math.sqrt(max(R * R - (R - p.lip_depth) ** 2, 0))
@@ -111,6 +125,18 @@ def build(p: Params) -> cq.Shape:
         cut = cq.Solid.makeBox(p.width + 2, g["s"], big, pnt=cq.Vector(-1, 0, 0))
     cut = cut.rotate(cq.Vector(0, 0, 0), cq.Vector(1, 0, 0), -(90 - p.angle))
     body = body.cut(cut.translate(cq.Vector(0, g["p0"][0], g["p0"][1])))
+    near = lambda pt: cq.selectors.NearestToPointSelector(pt)  # noqa: E731
+    wp = cq.Workplane().add(body)
+    if p.base_corner_r > 0:  # hjørnene bak på foten, sett ovenfra
+        for xx in (0, p.width):
+            wp = cq.Workplane().add(wp.edges("|Z").edges(near((xx, g["D"], p.floor / 2))).fillet(p.base_corner_r).val())
+    if p.support_corner_r > 0:  # toppen av støtten, i støttens plan
+        mid = ((g["pft"][0] + g["pbt"][0]) / 2, (g["pft"][1] + g["pbt"][1]) / 2)
+        for xx in (0, p.width):
+            wp = cq.Workplane().add(wp.edges(near((xx, *mid))).fillet(p.support_corner_r).val())
+    if p.front_round > 0:
+        wp = cq.Workplane().add(wp.edges("|X").edges(near((p.width / 2, 0, g["H"]))).fillet(p.front_round).val())
+    body = wp.val()
     if p.lead_in > 0:
         c, u, n = p.lead_in, g["u"], g["n"]
         ft, pft = g["ft"], g["pft"]
@@ -132,18 +158,27 @@ def expected_bbox(p: Params):
 
 
 def expected_volume(p: Params):
+    """Analytisk volum (intervall pga. overlapp mellom fasing og hjørneavrunding på støtten)."""
     if p.plate_round:
         return None  # buet vugge: kontrolleres med gyldighet, vanntetthet og mål
     g = _geom(p)
+    k = 1 - math.pi / 4  # areal fjernet av en 90°-avrunding er k*r^2
     area = shoelace(g["poly"]) - shoelace([g["p0"], g["p1"], g["x"], g["ft"]])
     area -= 0.5 * p.lead_in**2 * (math.sin(g["a"]) + 1)
-    return p.width * area
+    v = p.width * area
+    v -= 2 * k * p.base_corner_r**2 * p.floor
+    v -= k * p.front_round**2 * p.width
+    v -= 2 * k * p.support_corner_r**2 * p.support_t
+    overlap = p.lead_in**2 * p.support_corner_r  # fasing og avrunding fjerner noe av det samme
+    return (v, v + overlap)
 
 
 def info(p: Params) -> dict:
     g = _geom(p)
     tilt = play_tilt(p.plate_thickness, g["s"], p.support_len - p.lead_in)
+    back = tip_angles(*g["com"], g["D"])[0]
     out = {"Sporbredde": f"{g['s']:.2f} mm", "Platen hviler i": f"ca. {p.angle - tilt:.1f}°",
+           "Tåler vipping bakover": f"{back:.0f}° før den velter",
            "Platens toppkant": f"ca. {p.plate_size * math.sin(g['a']) + p.floor:.0f} mm over hylla"}
     if p.plate_round:
         R = p.plate_size / 2 + p.clearance

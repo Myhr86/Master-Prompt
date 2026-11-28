@@ -118,7 +118,8 @@
     </div>
     <div class="card" id="form"></div>
     <div id="status" class="status busy">Laster …</div>
-    <div class="card" id="factsCard" hidden><dl class="facts" id="facts"></dl></div>
+    <div class="card" id="factsCard" hidden><dl class="facts" id="facts"></dl>
+      <p class="muted" style="margin-top:8px">PLA er regnet som massiv print. Med vanlig fylling går det litt mindre, mest på store, tykke deler. Sliceren gir eksakt tall.</p></div>
     <div class="row">
       <a class="btn primary" id="dlStl" aria-disabled="true">Last ned STL</a>
       <a class="btn" id="dlStep" aria-disabled="true">Last ned STEP</a>
@@ -300,7 +301,8 @@ async function rebuild() {
   setStatus("ok", "<strong>✓ Gyldig modell</strong> · én solid, vanntett, mål og volum kontrollert");
   const [x, y, z] = r.bbox;
   $("dims").textContent = `${x.toFixed(1)} × ${y.toFixed(1)} × ${z.toFixed(1)} mm`;
-  const facts = { "Størrelse (X × Y × Z)": `${x.toFixed(2)} × ${y.toFixed(2)} × ${z.toFixed(2)} mm`, "Volum": `${(r.volume / 1000).toFixed(2)} cm³`, ...r.info };
+  const facts = { "Størrelse (X × Y × Z)": `${x.toFixed(2)} × ${y.toFixed(2)} × ${z.toFixed(2)} mm`, "Volum": `${(r.volume / 1000).toFixed(2)} cm³`,
+    "PLA 1,75 mm (maks)": `${r.filament.m.toFixed(r.filament.m < 10 ? 2 : 1)} m · ${r.filament.g.toFixed(1)} g`, ...r.info };
   $("facts").innerHTML = Object.entries(facts).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");
   $("factsCard").hidden = false;
   if (stl) await showStl(stl + "?v=" + my);

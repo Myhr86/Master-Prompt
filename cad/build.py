@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 
 from cadlib.export import export_all  # noqa: E402
+from cadlib.rules import filament  # noqa: E402
 from cadlib.validate import validate  # noqa: E402
 
 PRESETS = ROOT / "presets"
@@ -87,7 +88,7 @@ def build_one(mod, p, stem: str, out: Path) -> dict:
     shape = mod.build(p)
     rep = validate(shape, mod.expected_bbox(p), mod.expected_volume(p))
     res.update(bbox=list(rep.bbox), volume=rep.volume, errors=rep.errors,
-               info=mod.info(p) if hasattr(mod, "info") else {})
+               info=mod.info(p) if hasattr(mod, "info") else {}, filament=filament(rep.volume))
     if rep.ok:
         files = export_all(shape, out / stem, getattr(mod, "VIEWS", ("iso",)))
         res.update(ok=True, files=[f.name for f in files])
@@ -102,7 +103,8 @@ def run(target: str, overrides: list[str], out: Path) -> bool:
         return False
     bx, by, bz = r["bbox"]
     extra = "".join(f" {k.replace(' ', '_')}={v.replace(' ', '')}" for k, v in r["info"].items())
-    line = f"{'OK  ' if r['ok'] else 'FEIL'} {stem} bbox={bx:.2f}x{by:.2f}x{bz:.2f}mm vol={r['volume'] / 1000:.2f}cm3{extra}"
+    pla = f" pla<={r['filament']['m']:.2f}m/{r['filament']['g']:.1f}g"
+    line = f"{'OK  ' if r['ok'] else 'FEIL'} {stem} bbox={bx:.2f}x{by:.2f}x{bz:.2f}mm vol={r['volume'] / 1000:.2f}cm3{pla}{extra}"
     print(line + (f" -> {out.name}/{stem}.{{step,stl,svg}}" if r["ok"] else " | " + "; ".join(r["errors"])))
     return r["ok"]
 

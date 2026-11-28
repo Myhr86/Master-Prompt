@@ -39,3 +39,24 @@ def shoelace(pts: list[tuple[float, float]]) -> float:
     for (x1, y1), (x2, y2) in zip(pts, pts[1:] + pts[:1]):
         a += x1 * y2 - x2 * y1
     return abs(a) / 2
+
+
+# PLA 1,75 mm: tverrsnitt pi*0,875^2 = 2,405 mm2, dvs. 2405 mm3 per meter. Tetthet 1,24 g/cm3.
+FILAMENT_MM3_PER_M = math.pi * 0.875**2 * 1000
+PLA_G_PER_MM3 = 1.24e-3
+MIN_TIP_DEG = 10.0  # stativet skal tåle minst så mye vipping før det velter
+
+
+def filament(volume_mm3: float) -> dict:
+    """Øvre grense (massiv print) for 1,75 mm PLA."""
+    return {"m": volume_mm3 / FILAMENT_MM3_PER_M, "g": volume_mm3 * PLA_G_PER_MM3}
+
+
+def tip_angles(com_y: float, com_z: float, depth: float) -> tuple[float, float]:
+    """Vinkel (grader) stativet kan vippes bakover/forover før tyngdepunktet passerer kanten.
+
+    Tyngdepunktet til gjenstanden (som veier mye mer enn stativet) står over foten y = 0..depth.
+    """
+    back = math.degrees(math.atan2(depth - com_y, com_z))
+    front = math.degrees(math.atan2(com_y, com_z))
+    return back, front
