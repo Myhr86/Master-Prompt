@@ -70,7 +70,8 @@ Hver bygging sjekker at:
 | `l_bracket_m4` | L-brakett, 2 forsenkede M4-hull per vinge, bredde 20 | Hull 4,5 mm (ISO 273 medium), senk 8,4 mm/90° (ISO 7046-1). Lengde, høyde og tykkelse er eksempelverdier. |
 | `clearance_coupon_8mm` | Testbit med spor 8,4–9,2 mm | 1–5 prikker = klaring 0,4–1,2 mm |
 | Platestativ / Veggoppheng / Holder med spor | Maler | Fyll inn målene dine i nettsiden |
-| `flis_20x20cm` | Platestativ for flis 20×20 cm, 8 mm, ca. 1 kg, 70° | Tåler ca. 17° vipping. Bekreft `clearance` med testbiten. |
+| `flis_20x20cm` | Kompakt platestativ for flis 20×20 cm, 8 mm, ca. 1 kg, 70° | 60 mm bred. Tåler ca. 17° vipping. Bekreft `clearance` med testbiten. |
+| `flis_20x20cm_stor` | Stor utgave av samme stativ | 100 mm bred. Tåler ca. 25° bakover og 27° sideveis. |
 | `flisstativ_liten_20mm` | Stativ for én flis 20×20×8, som hviler på 70° | 0,6 mm klaring og 1 mm fasing på sporkantene. Sporet vinkles automatisk mer for å kompensere for slark. |
 
 ### Flisstativet: slik går du fram

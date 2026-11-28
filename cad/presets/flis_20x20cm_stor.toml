@@ -1,0 +1,20 @@
+# STOR utgave av stativet for keramisk flis 20x20 cm, 8 mm, ca. 1 kg, 70 grader.
+# Bredere fot, høyere støtte og tykkere vegger: tåler ca. 25 grader bakover og 27 sideveis.
+# plate_thickness: mål flisen MED maling. clearance: bekreft med clearance_coupon_8mm.
+model = "plate_stand"
+
+[params]
+plate_round = false
+plate_size = 200.0
+plate_thickness = 8.0
+clearance = 0.6
+angle = 70.0
+width = 100.0
+support_len = 90.0
+lip_depth = 10.0
+base_extra = 40.0
+base_corner_r = 35.0
+support_corner_r = 12.0
+front_wall = 5.0
+support_t = 5.0
+floor = 3.5

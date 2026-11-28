@@ -1,4 +1,4 @@
-# Stativ for keramisk flis 20x20 cm, 8 mm tykk, ca. 1 kg. Flisen står på 70 grader.
+# KOMPAKT stativ for keramisk flis 20x20 cm, 8 mm, ca. 1 kg, 70 grader. Se også flis_20x20cm_stor.
 # plate_thickness: mål flisen MED maling. clearance: bekreft med clearance_coupon_8mm.
 # base_extra 30 gir ca. 17 graders margin mot å velte bakover.
 model = "plate_stand"

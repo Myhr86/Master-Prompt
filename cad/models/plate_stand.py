@@ -96,6 +96,9 @@ def check(p: Params) -> list[str]:
     back, front = tip_angles(*g["com"], g["D"])
     if min(back, front) < MIN_TIP_DEG:
         e.append(f"ustabil: tåler bare {min(back, front):.0f}° vipping (min. {MIN_TIP_DEG:.0f}°): øk base_extra")
+    side = math.degrees(math.atan2(p.width / 2, g["com"][1]))
+    if side < MIN_TIP_DEG:
+        e.append(f"ustabil sideveis: tåler bare {side:.0f}° (min. {MIN_TIP_DEG:.0f}°): øk width")
     if not 0 <= p.base_corner_r <= min(p.width / 2, g["D"] - g["q"][0] - 0.5):
         e.append(f"base_corner_r må være 0-{min(p.width / 2, g['D'] - g['q'][0] - 0.5):.0f}")
     if not 0 <= p.support_corner_r <= min(p.width / 2 - 0.5, (p.support_len - p.lip_depth) / 2):
@@ -179,6 +182,7 @@ def info(p: Params) -> dict:
     back = tip_angles(*g["com"], g["D"])[0]
     out = {"Sporbredde": f"{g['s']:.2f} mm", "Platen hviler i": f"ca. {p.angle - tilt:.1f}°",
            "Tåler vipping bakover": f"{back:.0f}° før den velter",
+           "Tåler vipping sideveis": f"{math.degrees(math.atan2(p.width / 2, g['com'][1])):.0f}°",
            "Platens toppkant": f"ca. {p.plate_size * math.sin(g['a']) + p.floor:.0f} mm over hylla"}
     if p.plate_round:
         R = p.plate_size / 2 + p.clearance
