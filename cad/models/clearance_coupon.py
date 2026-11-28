@@ -18,7 +18,7 @@ VIEWS = ("iso", "front")
 @dataclass
 class Params:
     tile_thickness: float = 8.0
-    clearances: tuple[float, ...] = (0.2, 0.3, 0.4, 0.5, 0.6)
+    clearances: tuple[float, ...] = (0.4, 0.6, 0.8, 1.0, 1.2)
     slot_depth: float = 5.0
     floor: float = 1.5
     wall: float = 3.0

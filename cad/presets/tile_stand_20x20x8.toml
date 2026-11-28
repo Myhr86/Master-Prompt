@@ -1,11 +1,13 @@
-# Stativ for én keramisk flis 20x20x8 mm, 70 grader fra horisontalt.
-# clearance er IKKE bekreftet: print clearance_coupon_8mm og sett verdien her.
+# Stativ for én keramisk flis 20x20x8 mm som hviler i 70 grader fra horisontalt.
+# tile_thickness: mål flisen MED maling. clearance: velg med clearance_coupon_8mm.
+# Sporet vinkles automatisk litt mer (compensate_play), så flisen hviler på 70 grader.
 model = "tile_stand"
 
 [params]
 tile_thickness = 8.0
 tile_height = 20.0
-clearance = 0.3
+clearance = 0.6
+lead_in = 1.0
 angle = 70.0
 slot_depth = 6.0
 width = 20.0
