@@ -443,7 +443,7 @@ $("newModel").addEventListener("click", () => { W = { description: W.description
 
 catalog = await (await fetch("api/catalog")).json();
 fillPicker();
-const start = catalog.presets.find((p) => p.model === "tile_stand") ? "preset:" + catalog.presets.find((p) => p.model === "tile_stand").name : "model:" + catalog.models[0].name;
+const start = catalog.presets.some((p) => p.name === "flis_20x20cm") ? "preset:flis_20x20cm" : "model:" + catalog.models[0].name;
 $("pick").value = start; select(start);
 </script>
 </body>

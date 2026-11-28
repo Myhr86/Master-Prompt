@@ -43,7 +43,7 @@ oppstarten litt tid, fordi CadQuery lastes ned. 3D-visningen bruker three.js 0.1
 ```bash
 uv run build.py all                                  # alle presets
 uv run build.py l_bracket_m4 --set length=60         # overstyr en parameter
-uv run build.py tile_stand_20x20x8 --set clearance=0.4
+uv run build.py flisstativ_liten_20mm --set clearance=0.4
 uv run build.py tile_stand --params                  # vis alle parametere
 uv run pytest                                        # tester
 ```
@@ -70,12 +70,13 @@ Hver bygging sjekker at:
 | `l_bracket_m4` | L-brakett, 2 forsenkede M4-hull per vinge, bredde 20 | Hull 4,5 mm (ISO 273 medium), senk 8,4 mm/90° (ISO 7046-1). Lengde, høyde og tykkelse er eksempelverdier. |
 | `clearance_coupon_8mm` | Testbit med spor 8,4–9,2 mm | 1–5 prikker = klaring 0,4–1,2 mm |
 | Platestativ / Veggoppheng / Holder med spor | Maler | Fyll inn målene dine i nettsiden |
-| `tile_stand_20x20x8` | Stativ for én flis 20×20×8, som hviler på 70° | 0,6 mm klaring og 1 mm fasing på sporkantene. Sporet vinkles automatisk mer for å kompensere for slark. |
+| `flis_20x20cm` | Platestativ for flis 20×20 cm, 8 mm, ca. 1 kg, 70° | Tåler ca. 17° vipping. Bekreft `clearance` med testbiten. |
+| `flisstativ_liten_20mm` | Stativ for én flis 20×20×8, som hviler på 70° | 0,6 mm klaring og 1 mm fasing på sporkantene. Sporet vinkles automatisk mer for å kompensere for slark. |
 
 ### Flisstativet: slik går du fram
 1. Mål flisens tykkeste punkt, med malingen på, med skyvelære. Er den ikke 8,0 mm, endre `tile_thickness` i både
-   `presets/clearance_coupon_8mm.toml` og `presets/tile_stand_20x20x8.toml`.
+   `presets/clearance_coupon_8mm.toml` og `presets/flisstativ_liten_20mm.toml`.
 2. Print `clearance_coupon_8mm`. Det tar noen minutter.
 3. Finn det trangeste sporet der flisen glir lett inn uten å skrape. Tell prikkene og sett tilhørende
-   `clearance` i `presets/tile_stand_20x20x8.toml`.
-4. Kjør `uv run build.py tile_stand_20x20x8` og print. Legg stativet med bunnen ned, uten support.
+   `clearance` i `presets/flisstativ_liten_20mm.toml`.
+4. Kjør `uv run build.py flisstativ_liten_20mm` og print. Legg stativet med bunnen ned, uten support.

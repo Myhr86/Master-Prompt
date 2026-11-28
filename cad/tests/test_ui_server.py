@@ -33,7 +33,7 @@ def test_catalog_lists_models_and_presets(base):
     c = json.load(urllib.request.urlopen(base + "/api/catalog"))
     names = {m["name"] for m in c["models"]}
     assert {"l_bracket", "tile_stand", "clearance_coupon"} <= names
-    assert any(p["name"] == "tile_stand_20x20x8" for p in c["presets"])
+    assert any(p["name"] == "flisstativ_liten_20mm" for p in c["presets"])
     f = next(f for m in c["models"] if m["name"] == "tile_stand" for f in m["fields"] if f["name"] == "angle")
     assert f["unit"] == "°" and f["label"]
 

@@ -1,4 +1,4 @@
-# Stativ for én keramisk flis 20x20x8 mm som hviler i 70 grader fra horisontalt.
+# LITE stativ for en flis på 20x20 MILLIMETER (ikke cm). For store fliser: se flis_20x20cm. som hviler i 70 grader fra horisontalt.
 # tile_thickness: mål flisen MED maling. clearance: velg med clearance_coupon_8mm.
 # Sporet vinkles automatisk litt mer (compensate_play), så flisen hviler på 70 grader.
 model = "tile_stand"
