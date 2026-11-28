@@ -224,7 +224,7 @@ function select(value) {
   const m = modelOf(preset ? preset.model : name);
   const values = Object.fromEntries(m.fields.map((f) => [f.name, f.default]));
   if (preset) Object.assign(values, preset.params);
-  if (current.model !== m.name) firstFit = true;
+  firstFit = true; // tilpass visningen ved hvert nytt valg i menyen
   current = { model: m.name, preset: preset?.name ?? null, values };
   $("summary").textContent = m.summary;
   $("presetName").value = preset?.name ?? "";
