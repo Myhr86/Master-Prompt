@@ -25,6 +25,28 @@
   html, body { height: 100%; margin: 0; }
   body { background: var(--bg); color: var(--ink); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
   header { display: flex; align-items: center; gap: 12px; padding: 12px 20px; border-bottom: 1px solid var(--line); background: var(--panel); }
+  header .spacer { flex: 1; }
+  header .btn { flex: none; padding: 7px 12px; }
+  dialog { border: 1px solid var(--line); border-radius: 14px; padding: 0; width: min(640px, calc(100vw - 32px));
+           background: var(--panel); color: var(--ink); box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+  dialog::backdrop { background: rgba(20,16,12,.45); }
+  .dlg-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+  .dlg-head h2 { font-size: 16px; margin: 0; }
+  .dlg-body { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; max-height: 70vh; overflow-y: auto; }
+  .dlg-foot { display: flex; gap: 8px; justify-content: flex-end; padding: 12px 18px; border-top: 1px solid var(--line); }
+  .dlg-foot .btn { flex: none; }
+  .steps { display: flex; gap: 6px; font-size: 12px; color: var(--muted); }
+  .steps span { padding: 2px 8px; border-radius: 99px; border: 1px solid var(--line); }
+  .steps span.on { background: var(--accent-soft); color: var(--accent); border-color: transparent; font-weight: 600; }
+  textarea { width: 100%; min-height: 110px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); font: inherit; resize: vertical; }
+  .q { display: grid; grid-template-columns: 1fr 130px; gap: 2px 10px; align-items: center; padding: 6px 0; border-bottom: 1px dashed var(--line); }
+  .q .why { grid-column: 1 / -1; color: var(--muted); font-size: 12px; }
+  .q .crit { color: var(--err); font-weight: 700; }
+  .log { font: 12px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--bg); border: 1px solid var(--line);
+         border-radius: 8px; padding: 10px; max-height: 260px; overflow-y: auto; white-space: pre-wrap; }
+  .spin { display: inline-block; width: 12px; height: 12px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: sp .8s linear infinite; vertical-align: -1px; }
+  @keyframes sp { to { transform: rotate(360deg); } }
+  ul.plain { margin: 0; padding-left: 18px; }
   header h1 { font-size: 16px; margin: 0; font-weight: 650; letter-spacing: .2px; }
   header .tag { color: var(--muted); font-size: 12px; }
   main { display: grid; grid-template-columns: 380px 1fr; height: calc(100% - 53px); }
@@ -79,7 +101,14 @@
 <body>
 <header>
   <h1>CAD-verksted</h1><span class="tag">CadQuery · kjører lokalt</span>
+  <span class="spacer"></span>
+  <button class="btn primary" id="newModel">+ Ny modell</button>
 </header>
+<dialog id="wiz">
+  <div class="dlg-head"><h2>Ny modell</h2><div class="steps"><span id="st1" class="on">1 Beskriv</span><span id="st2">2 Mål</span><span id="st3">3 Bygg</span></div></div>
+  <div class="dlg-body" id="wizBody"></div>
+  <div class="dlg-foot" id="wizFoot"></div>
+</dialog>
 <main>
   <aside>
     <div>
@@ -292,6 +321,119 @@ $("save").addEventListener("click", async () => {
   current.preset = name; fillPicker("preset:" + name);
   $("saveMsg").textContent = `Lagret som presets/${name}.toml`;
 });
+
+// ---------- veiviser for ny modell ----------
+const wiz = $("wiz");
+let W = { description: "", plan: null, job: null };
+const api = async (url, body) => {
+  const res = await fetch(url, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {});
+  const j = await res.json();
+  if (!res.ok || j.ok === false && j.errors) throw new Error((j.errors || [res.statusText]).join("; "));
+  return j;
+};
+function step(n) { [1, 2, 3].forEach((i) => $("st" + i).classList.toggle("on", i === n)); }
+function foot(...btns) {
+  const f = $("wizFoot"); f.innerHTML = "";
+  for (const [label, fn, cls] of btns) { const b = document.createElement("button"); b.className = "btn " + (cls || ""); b.textContent = label; b.onclick = fn; f.append(b); }
+}
+const body = (html) => { $("wizBody").innerHTML = html; };
+const close = () => wiz.close();
+
+async function poll(id, onUpdate) {
+  for (;;) {
+    const j = await api("api/ai/job/" + id);
+    onUpdate(j);
+    if (j.state !== "running") return j;
+    await new Promise((r) => setTimeout(r, 1200));
+  }
+}
+
+async function wizStart() {
+  step(1);
+  const st = await api("api/ai/status").catch(() => ({ available: false, help: "Får ikke kontakt med serveren." }));
+  body(`<p class="muted" style="font-size:13px">Beskriv hva du trenger, med mål du kjenner. Claude Code på PC-en din foreslår hvilke mål som trengs, og bygger deretter modellen. AI brukes bare her. Etterpå justerer du mål uten AI.</p>
+    <textarea id="desc" placeholder="F.eks.: Holder til dåpsplate. Rund plate, Ø 22 cm, kanten er 7 mm tykk. Skal stå på en hylle, lent litt bakover."></textarea>
+    ${st.available ? "" : `<div class="status err">${esc(st.help)}</div>`}
+    <p class="muted">Tips: Finnes en mal som passer (Platestativ, Veggoppheng, Holder med spor), kan du bruke den direkte uten AI.</p>`);
+  $("desc").value = W.description;
+  foot(["Avbryt", close], ["Foreslå mål →", wizPlan, "primary"]);
+  if (!st.available) $("wizFoot").lastChild.disabled = true;
+}
+
+async function wizPlan() {
+  W.description = $("desc").value.trim();
+  if (W.description.length < 10) { $("desc").focus(); return; }
+  body(`<p><span class="spin"></span> Claude leser beskrivelsen og foreslår mål … (vanligvis under ett minutt)</p><div class="log" id="log"></div>`);
+  foot(["Avbryt", async () => { if (W.job) await api("api/ai/cancel", { id: W.job }).catch(() => {}); wizStart(); }]);
+  try {
+    const job = await api("api/ai/plan", { description: W.description }); W.job = job.id;
+    const res = await poll(job.id, (j) => { $("log").textContent = j.log.join("\n"); });
+    if (res.state !== "done") throw new Error(res.error || "avbrutt");
+    W.plan = res.result; wizQuestions();
+  } catch (e) {
+    body(`<div class="status err"><strong>Fikk ikke forslag</strong><br>${esc(e.message)}</div>`);
+    foot(["Tilbake", wizStart], ["Prøv igjen", wizPlan, "primary"]);
+  }
+}
+
+function wizQuestions() {
+  step(2);
+  const P = W.plan;
+  if (P.use_existing) {
+    const m = modelOf(P.use_existing);
+    body(`<div class="status ok"><strong>Dette finnes allerede:</strong> ${esc(m ? m.title : P.use_existing)}</div>
+      <p>${esc(P.summary || "")}</p><p class="muted">Du kan bruke den direkte og justere målene uten AI, eller lage en ny modell likevel.</p>`);
+    foot(["Lag ny likevel", () => { P.use_existing = null; wizQuestions(); }], ["Bruk denne", () => { close(); $("pick").value = "model:" + P.use_existing; select("model:" + P.use_existing); }, "primary"]);
+    return;
+  }
+  const qs = (P.questions || []).map((q, i) => `<div class="q"><label for="q${i}">${q.critical ? '<span class="crit">* </span>' : ""}${esc(q.label)}${q.unit ? ` (${esc(q.unit)})` : ""}</label>
+      <input id="q${i}" type="text" value="${q.suggested ?? ""}" placeholder="${q.critical ? "må fylles ut" : ""}"><div class="why">${esc(q.why || "")}</div></div>`).join("");
+  body(`<p><strong>${esc(P.title)}</strong><br><span class="muted" style="font-size:13px">${esc(P.summary || "")}</span></p>
+    <div><label class="top" for="mname">Modellnavn</label><input type="text" id="mname" value="${esc(P.model_name || "")}"></div>
+    <div><strong>Mål</strong> <span class="muted">(<span class="crit">*</span> = kritisk, mål selv)</span>${qs}</div>
+    ${(P.assumptions || []).length ? `<div><strong>Antakelser</strong><ul class="plain">${P.assumptions.map((a) => `<li>${esc(a)}</li>`).join("")}</ul></div>` : ""}
+    <label class="top" for="extra">Andre ønsker eller rettelser (valgfritt)</label><textarea id="extra" style="min-height:60px"></textarea>
+    <div id="qErr"></div>`);
+  foot(["Tilbake", wizStart], ["Bygg modellen →", wizBuild, "primary"]);
+}
+
+async function wizBuild() {
+  const P = W.plan, answers = {};
+  let missing = [];
+  (P.questions || []).forEach((q, i) => {
+    const v = $("q" + i).value.trim().replace(",", ".");
+    if (!v && q.critical) missing.push(q.label);
+    if (v) answers[q.name] = v + (q.unit ? " " + q.unit : "");
+  });
+  if (missing.length) { $("qErr").innerHTML = `<div class="status err">Fyll ut: ${missing.map(esc).join(", ")}</div>`; return; }
+  const extra = $("extra").value.trim();
+  const name = $("mname").value.trim();
+  const description = W.description + (extra ? "\n\nTillegg fra brukeren: " + extra : "");
+  step(3);
+  body(`<p><span class="spin"></span> Claude Code skriver og tester modellen. Det tar vanligvis noen minutter. Du kan følge med under.</p><div class="log" id="log"></div>`);
+  foot(["Avbryt", async () => { if (W.job) await api("api/ai/cancel", { id: W.job }).catch(() => {}); }]);
+  try {
+    const job = await api("api/ai/build", { name, title: P.title, description, answers, assumptions: P.assumptions || [] });
+    W.job = job.id;
+    const res = await poll(job.id, (j) => { const l = $("log"); l.textContent = j.log.join("\n"); l.scrollTop = l.scrollHeight; });
+    if (res.state !== "done") throw new Error(res.error || "avbrutt");
+    const r = res.result;
+    const files = r.files.changed.map((f) => `<li>${esc(f)}</li>`).join("");
+    const warn = r.files.outside.length ? `<div class="status err">Advarsel: filer utenfor models/presets/tests ble endret: ${r.files.outside.map(esc).join(", ")}</div>` : "";
+    if (r.ok) {
+      body(`<div class="status ok"><strong>✓ Modellen er laget og kontrollert</strong><br>${esc(r.build_line)}</div>${warn}<div><strong>Filer</strong><ul class="plain">${files}</ul></div>`);
+      foot(["Åpne modellen", async () => { close(); catalog = await api("api/catalog"); fillPicker("preset:" + r.preset); select(($("pick").value ? $("pick").value : "model:" + r.name)); }, "primary"]);
+    } else {
+      body(`<div class="status err"><strong>Modellen besto ikke kontrollen</strong><ul>${r.errors.map((e) => `<li>${esc(e)}</li>`).join("")}</ul></div>${warn}<div><strong>Filer</strong><ul class="plain">${files}</ul></div>`);
+      foot(["Slett filene", async () => { await api("api/ai/discard", { name: r.name }); wizQuestions(); }], ["Lukk", close]);
+    }
+  } catch (e) {
+    body(`<div class="status err"><strong>Byggingen stoppet</strong><br>${esc(e.message)}</div>`);
+    foot(["Slett eventuelle filer", async () => { await api("api/ai/discard", { name }).catch(() => {}); wizQuestions(); }], ["Tilbake", wizQuestions]);
+  }
+}
+
+$("newModel").addEventListener("click", () => { W = { description: W.description, plan: null, job: null }; wiz.showModal(); wizStart(); });
 
 catalog = await (await fetch("api/catalog")).json();
 fillPicker();

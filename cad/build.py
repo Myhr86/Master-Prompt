@@ -24,6 +24,7 @@ from cadlib.export import export_all  # noqa: E402
 from cadlib.validate import validate  # noqa: E402
 
 PRESETS = ROOT / "presets"
+_MTIMES: dict[str, float] = {}
 
 
 def _convert(tp, v):
@@ -50,6 +51,10 @@ def make(model_name: str, values: dict):
     if not (ROOT / "models" / f"{model_name}.py").exists():
         raise ValueError(f"ukjent modell eller preset: {model_name}")
     mod = importlib.import_module(f"models.{model_name}")
+    mtime = (ROOT / "models" / f"{model_name}.py").stat().st_mtime
+    if _MTIMES.setdefault(model_name, mtime) != mtime:  # filen er endret: last på nytt
+        mod = importlib.reload(mod)
+        _MTIMES[model_name] = mtime
     hints = typing.get_type_hints(mod.Params)
     unknown = set(values) - set(hints)
     if unknown:

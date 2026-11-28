@@ -23,7 +23,9 @@ ROOT = Path(__file__).resolve().parents[1]
 UI = ROOT / "ui"
 OUT = ROOT / "out" / "ui"
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(UI))
 
+import ai  # noqa: E402
 import build  # noqa: E402
 
 _LOCK = threading.Lock()  # CadQuery/OCCT bygger én modell om gangen
@@ -134,6 +136,13 @@ class Handler(SimpleHTTPRequestHandler):
         path = urlparse(self.path).path
         if path == "/api/catalog":
             return self._json(catalog())
+        if path == "/api/ai/status":
+            return self._json(ai.status())
+        if path.startswith("/api/ai/job/"):
+            try:
+                return self._json(ai.get(path.rsplit("/", 1)[1]))
+            except KeyError:
+                return self.send_error(HTTPStatus.NOT_FOUND)
         if path.startswith("/out/"):
             f = (OUT / unquote(path[5:])).resolve()
             if f.parent != OUT.resolve() or not f.is_file():
@@ -160,7 +169,18 @@ class Handler(SimpleHTTPRequestHandler):
                 return self._json(run_build(req["model"], req.get("params", {})))
             if path == "/api/preset":
                 return self._json(save_preset(req["name"], req["model"], req.get("params", {})))
-        except (KeyError, ValueError, json.JSONDecodeError) as ex:
+            if path == "/api/ai/plan":
+                return self._json(ai.start_plan(str(req["description"])[:4000]))
+            if path == "/api/ai/build":
+                answers = {str(k)[:60]: str(v)[:200] for k, v in dict(req.get("answers", {})).items()}
+                return self._json(ai.start_build(str(req["name"]), str(req.get("title", ""))[:120],
+                                                 str(req["description"])[:4000], answers,
+                                                 [str(a)[:300] for a in req.get("assumptions", [])][:20]))
+            if path == "/api/ai/cancel":
+                return self._json(ai.cancel(str(req["id"])))
+            if path == "/api/ai/discard":
+                return self._json(ai.discard(str(req["name"])))
+        except (KeyError, ValueError, TypeError, json.JSONDecodeError) as ex:
             return self._json({"ok": False, "errors": [str(ex)]}, HTTPStatus.BAD_REQUEST)
         self.send_error(HTTPStatus.NOT_FOUND)
 

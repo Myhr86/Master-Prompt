@@ -1,0 +1,72 @@
+"""Tester for malene: holder med spor, platestativ og veggoppheng."""
+import itertools
+import sys
+from pathlib import Path
+
+import cadquery as cq
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from cadlib.validate import validate  # noqa: E402
+from models import plate_stand, slot_holder, tile_stand, wall_hanger  # noqa: E402
+
+
+def _check_or_skip(mod, p):
+    errs = mod.check(p)
+    if errs:
+        pytest.skip("; ".join(errs))
+    rep = validate(mod.build(p), mod.expected_bbox(p), mod.expected_volume(p))
+    assert rep.ok, rep.errors
+
+
+@pytest.mark.parametrize("slots,angle,thick", list(itertools.product([1, 2, 4], [55, 70, 80], [3.0, 8.0])))
+def test_slot_holder_sweep(slots, angle, thick):
+    _check_or_skip(slot_holder, slot_holder.Params(slots=slots, angle=angle, item_thickness=thick, width=40))
+
+
+def test_slot_holder_single_matches_tile_stand():
+    a = slot_holder._geom(slot_holder.Params())
+    b = tile_stand._geom(tile_stand.Params())
+    assert a["slot_angle"] == pytest.approx(b["slot_angle"], abs=1e-6)
+    assert a["D"] == pytest.approx(b["D"], abs=1e-6)
+
+
+@pytest.mark.parametrize("round_,angle,size", list(itertools.product([True, False], [60, 75, 85], [120.0, 220.0])))
+def test_plate_stand_sweep(round_, angle, size):
+    p = plate_stand.Params(plate_round=round_, angle=angle, plate_size=size, support_len=min(60, size * 0.4))
+    _check_or_skip(plate_stand, p)
+
+
+def test_plate_stand_round_cradle_is_curved():
+    p = plate_stand.Params()
+    s = plate_stand.build(p)
+    g = plate_stand._geom(p)
+    mid = [g["p0"][i] + g["s"] / 2 * g["n"][i] + 0.5 * g["u"][i] for i in range(2)]
+    assert not s.isInside(cq.Vector(p.width / 2, *mid))  # midt i sporet: luft
+    assert s.isInside(cq.Vector(0.3, *mid))  # ytterst på siden: vuggen er høyere
+
+
+def test_plate_stand_rejects_too_wide_cradle():
+    assert plate_stand.check(plate_stand.Params(plate_size=100, width=90))
+
+
+@pytest.mark.parametrize("kh,hooks", list(itertools.product([0, 1, 2, 3], [0, 1, 2])))
+def test_wall_hanger_sweep(kh, hooks):
+    _check_or_skip(wall_hanger, wall_hanger.Params(keyholes=kh, hooks=hooks, width=90))
+
+
+def test_wall_hanger_pocket_on_back():
+    p = wall_hanger.Params(hooks=0)
+    s = wall_hanger.build(p)
+    k = wall_hanger._kh(p)
+    x, y = k["xs"][0], k["ye"]  # enden av sporet: skruen sitter her
+    off = k["Rh"] - 0.3  # utenfor sporet, men innenfor lommen
+    assert not s.isInside(cq.Vector(x + off, y, 0.3))  # lomme bak (mot veggen)
+    assert s.isInside(cq.Vector(x + off, y, p.thickness - 0.3))  # kant foran holder hodet
+
+
+@pytest.mark.parametrize("kw", [dict(thickness=3), dict(slot_len=3), dict(hook_lip=30), dict(keyholes=6, width=40)])
+def test_wall_hanger_rejects_bad_params(kw):
+    assert wall_hanger.check(wall_hanger.Params(**kw))

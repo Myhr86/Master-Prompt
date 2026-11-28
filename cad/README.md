@@ -22,6 +22,19 @@ nettleseren der du kan:
 - laste ned STL og STEP
 - lagre målene som et nytt oppsett i `presets/`
 
+### Nye modeller
+**Maler uten AI.** Velg en av disse i nedtrekksmenyen under «Ny fra standardmål», fyll inn mål og lagre som oppsett:
+- **Platestativ:** for en rund plate (med buet vugge, så den ikke ruller) eller en firkantet plate, med valgfri vinkel. Passer for dåpsplater, fat og skilt.
+- **Veggoppheng:** plate med nøkkelhull for skruer i veggen og valgfrie kroker.
+- **Holder med spor:** ett eller flere skråstilte spor for fliser, kort og skilt.
+
+**«+ Ny modell» (med AI).** Beskriv hva du trenger. Claude Code på PC-en din foreslår hvilke mål som
+trengs, og kritiske mål må du fylle inn selv. Deretter skriver og tester Claude modellen, og den
+kontrolleres uavhengig før den dukker opp i menyen. Dette bruker Claude-abonnementet ditt, ikke API-et,
+og AI brukes bare når en ny modell lages. Claude får bare skrive i `models/`, `presets/` og `tests/`,
+og bare kjøre `uv run build.py` og `uv run pytest`. Krever at Claude Code er installert og innlogget.
+Valgfritt: `CAD_CLAUDE_MODEL=sonnet` velger modell, og `CAD_CLAUDE_CMD` angir stien til `claude`.
+
 Siden kjører bare på din egen maskin (127.0.0.1). Lukk vinduet for å stoppe den. Første gang tar
 oppstarten litt tid, fordi CadQuery lastes ned. 3D-visningen bruker three.js 0.160.0 fra `ui/vendor/` (MIT-lisens).
 
@@ -56,6 +69,7 @@ Hver bygging sjekker at:
 |---|---|---|
 | `l_bracket_m4` | L-brakett, 2 forsenkede M4-hull per vinge, bredde 20 | Hull 4,5 mm (ISO 273 medium), senk 8,4 mm/90° (ISO 7046-1). Lengde, høyde og tykkelse er eksempelverdier. |
 | `clearance_coupon_8mm` | Testbit med spor 8,4–9,2 mm | 1–5 prikker = klaring 0,4–1,2 mm |
+| Platestativ / Veggoppheng / Holder med spor | Maler | Fyll inn målene dine i nettsiden |
 | `tile_stand_20x20x8` | Stativ for én flis 20×20×8, som hviler på 70° | 0,6 mm klaring og 1 mm fasing på sporkantene. Sporet vinkles automatisk mer for å kompensere for slark. |
 
 ### Flisstativet: slik går du fram
