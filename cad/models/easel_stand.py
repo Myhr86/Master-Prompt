@@ -23,10 +23,10 @@ LABELS = {
     "base_extra": "Ekstra fot bak", "lip_depth": "Dybde på sporet", "front_wall": "Fremre kant",
     "ridge_t": "Bakkant av sporet", "support_len": "Høyde på støtten (langs flisen)",
     "support_w": "Bredde på støtten", "support_t": "Tykkelse på støtten", "hole_rim": "Kant rundt hullet",
-    "fin_t": "Tykkelse på ribben", "teardrop": "Dråpeformet hull (printes uten support)", "lead_in": "Fasing foran", "round": "Avrunding av hjørner",
+    "edge_round": "Avrunding av sporets kanter", "fin_t": "Tykkelse på ribben", "teardrop": "Dråpeformet hull (printes uten support)", "lead_in": "Fasing foran", "round": "Avrunding av hjørner",
     "nozzle": "Dysediameter", "wall_lines": "Perimeterlinjer (min. vegg)",
 }
-ADVANCED = {"front_bar", "foot", "front_wall", "ridge_t", "support_t", "hole_rim", "fin_t", "lead_in", "round", "base_t"}
+ADVANCED = {"edge_round", "front_bar", "foot", "front_wall", "ridge_t", "support_t", "hole_rim", "fin_t", "lead_in", "round", "base_t"}
 
 
 @dataclass
@@ -51,7 +51,8 @@ class Params:
     teardrop: bool = True  # spiss topp på hullet (45°), så toppen printes uten support
     fin_t: float = 4.0  # ribbe bak støtten
     lead_in: float = 1.0  # fasing på sporets fremre kant
-    round: float = 6.0  # avrunding av hjørner på bunnplaten
+    round: float = 6.0  # avrunding av hjørner på bunnplaten (og sporets hjørner foran)
+    edge_round: float = 1.5  # avrunding av toppkantene på sporet
     nozzle: float = 0.4
     wall_lines: int = 3
 
@@ -119,6 +120,8 @@ def check(p: Params) -> list[str]:
         e.append("round for stor")
     if not 0 <= p.lead_in <= p.front_wall / 2:
         e.append("lead_in for stor")
+    if not 0 <= p.edge_round <= min(p.front_wall - p.lead_in - 0.5, p.ridge_t - 0.5, (g["H"] - p.base_t) / 2):
+        e.append(f"edge_round må være 0-{max(min(p.front_wall - p.lead_in, p.ridge_t) - 0.5, 0):.1f}")
     back, front = tip_angles(*g["com"], g["D"])
     side = math.degrees(math.atan2(p.width / 2, g["com"][1]))
     if min(back, front, side) < MIN_TIP_DEG:
@@ -146,7 +149,14 @@ def _base(p: Params, g: dict) -> cq.Shape:
 
 
 def _groove(p: Params, g: dict) -> cq.Shape:
-    block = cq.Solid.makeBox(p.width, g["Dg"], g["H"])
+    wp = cq.Workplane("XY").box(p.width, g["Dg"], g["H"], centered=False)
+    if p.round > 0:  # hjørnene foran følger bunnplatens avrunding
+        for x in (0, p.width):
+            wp = cq.Workplane().add(wp.edges("|Z").edges(cq.selectors.NearestToPointSelector((x, 0, g["H"] / 2)))
+                                    .fillet(p.round).val())
+    if p.edge_round > 0:
+        wp = wp.faces(">Z").edges().fillet(p.edge_round)
+    block = wp.val()
     big = (g["H"] - p.base_t) / g["u"][1] + g["s"] + 5
     slot = cq.Solid.makeBox(p.width + 2, g["s"], big, pnt=cq.Vector(-1, 0, 0))
     slot = slot.rotate(cq.Vector(0, 0, 0), cq.Vector(1, 0, 0), -(90 - p.angle)).translate(cq.Vector(0, *g["p0"]))
