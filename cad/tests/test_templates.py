@@ -116,7 +116,7 @@ def test_easel_stand_has_hole_and_flat_bottom():
     p = easel_stand.Params()
     s = easel_stand.build(p)
     g = easel_stand._geom(p)
-    c = [g["p1"][i] + p.support_t / 2 * g["n"][i] + g["arch_c"] * g["u"][i] for i in range(2)]
+    c = [g["p1"][i] + p.support_t / 2 * g["n"][i] + g["hole_c"] * g["u"][i] for i in range(2)]
     assert not s.isInside(cq.Vector(p.width / 2, *c))  # midt i hullet: luft
     assert s.BoundingBox().zmin == pytest.approx(0, abs=1e-6)
 
@@ -124,3 +124,14 @@ def test_easel_stand_has_hole_and_flat_bottom():
 @pytest.mark.parametrize("kw", [dict(waist=2), dict(base_extra=0, width=40), dict(support_w=200), dict(base_t=0.8)])
 def test_easel_stand_rejects_bad_params(kw):
     assert easel_stand.check(easel_stand.Params(**kw))
+
+
+def test_easel_teardrop_reduces_overhang_and_keeps_rim():
+    p = easel_stand.Params()
+    assert easel_stand._hole_overhang(p) < 45 < easel_stand._hole_overhang(easel_stand.Params(teardrop=False))
+    s = easel_stand.build(p)
+    g = easel_stand._geom(p)
+    apex = g["hole_c"] + g["hole_r"] * 2**0.5
+    pt = lambda du: [g["p1"][i] + p.support_t / 2 * g["n"][i] + (apex + du) * g["u"][i] for i in range(2)]  # noqa: E731
+    assert not s.isInside(cq.Vector(p.width / 2, *pt(-1.0)))  # like under spissen: luft
+    assert s.isInside(cq.Vector(p.width / 2, *pt(p.hole_rim - 1.0)))  # kanten over spissen: materiale
