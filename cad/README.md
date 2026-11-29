@@ -26,6 +26,7 @@ nettleseren der du kan:
 **Maler uten AI.** Velg en av disse i nedtrekksmenyen under «Ny fra standardmål», fyll inn mål og lagre som oppsett:
 - **Platestativ:** for en rund plate (med buet vugge, så den ikke ruller) eller en firkantet plate, med valgfri vinkel. Passer for dåpsplater, fat og skilt.
 - **Veggoppheng:** plate med nøkkelhull for skruer i veggen og valgfrie kroker.
+- **Flisstativ, buet (lett):** tynn bunnplate med midje og en buet støtte med hull. Bruker mindre plast.
 - **Holder med spor:** ett eller flere skråstilte spor for fliser, kort og skilt.
 
 **«+ Ny modell» (med AI).** Beskriv hva du trenger. Claude Code på PC-en din foreslår hvilke mål som
@@ -71,6 +72,7 @@ Hver bygging sjekker at:
 | `clearance_coupon_8mm` | Testbit med spor 8,4–9,2 mm | 1–5 prikker = klaring 0,4–1,2 mm |
 | Platestativ / Veggoppheng / Holder med spor | Maler | Fyll inn målene dine i nettsiden |
 | `flis_20x20cm` | Kompakt platestativ for flis 20×20 cm, 8 mm, ca. 1 kg, 70° | 60 mm bred. Tåler ca. 17° vipping. Bekreft `clearance` med testbiten. |
+| `flis_20x20cm_buet` | Lett, buet stativ for samme flis | Tynn fot med midje, støtte med hull. Ca. 44 g PLA. |
 | `flis_20x20cm_stor` | Stor utgave av samme stativ | 100 mm bred. Tåler ca. 25° bakover og 27° sideveis. |
 | `flisstativ_liten_20mm` | Stativ for én flis 20×20×8, som hviler på 70° | 0,6 mm klaring og 1 mm fasing på sporkantene. Sporet vinkles automatisk mer for å kompensere for slark. |
 

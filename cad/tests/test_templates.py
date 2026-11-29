@@ -94,3 +94,33 @@ def test_tile_stand_rejects_large_tile():
 
 def test_plate_stand_rejects_short_base():
     assert any("ustabil" in e for e in plate_stand.check(plate_stand.Params(base_extra=0)))
+
+
+from models import easel_stand  # noqa: E402
+
+
+@pytest.mark.parametrize("angle,size,width", list(itertools.product([55, 70, 80], [150.0, 200.0, 300.0], [90.0, 110.0])))
+def test_easel_stand_sweep(angle, size, width):
+    p = easel_stand.Params(angle=angle, plate_size=size, width=width, support_len=min(85, 0.6 * size))
+    _check_or_skip(easel_stand, p)
+
+
+def test_easel_stand_saves_plastic_vs_plate_stand():
+    e = easel_stand.build(easel_stand.Params()).Volume()
+    big = plate_stand.Params(plate_round=False, width=100, support_len=90, base_extra=40, support_t=5, front_wall=5,
+                             floor=3.5, lip_depth=10, base_corner_r=35, support_corner_r=12, clearance=0.6, angle=70)
+    assert e < 0.6 * plate_stand.build(big).Volume()
+
+
+def test_easel_stand_has_hole_and_flat_bottom():
+    p = easel_stand.Params()
+    s = easel_stand.build(p)
+    g = easel_stand._geom(p)
+    c = [g["p1"][i] + p.support_t / 2 * g["n"][i] + g["arch_c"] * g["u"][i] for i in range(2)]
+    assert not s.isInside(cq.Vector(p.width / 2, *c))  # midt i hullet: luft
+    assert s.BoundingBox().zmin == pytest.approx(0, abs=1e-6)
+
+
+@pytest.mark.parametrize("kw", [dict(waist=2), dict(base_extra=0, width=40), dict(support_w=200), dict(base_t=0.8)])
+def test_easel_stand_rejects_bad_params(kw):
+    assert easel_stand.check(easel_stand.Params(**kw))

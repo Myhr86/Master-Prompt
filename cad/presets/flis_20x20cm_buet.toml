@@ -1,0 +1,11 @@
+# Lett, buet stativ for keramisk flis 20x20 cm, 8 mm, ca. 1 kg, 70 grader.
+# Tynn bunnplate med midje og buet støtte med hull. Ca. 44 g PLA (stor platestativ: ca. 102 g).
+# plate_thickness: mål flisen MED maling. clearance: bekreft med clearance_coupon_8mm.
+model = "easel_stand"
+
+[params]
+plate_size = 200.0
+plate_thickness = 8.0
+clearance = 0.6
+angle = 70.0
+width = 110.0
