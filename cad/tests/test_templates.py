@@ -126,9 +126,14 @@ def test_easel_stand_rejects_bad_params(kw):
     assert easel_stand.check(easel_stand.Params(**kw))
 
 
+def test_easel_default_round_hole_is_centered():
+    g = easel_stand._geom(easel_stand.Params())
+    assert g["hole_c"] == g["arch_c"]  # rundt hull midt i buen, som opprinnelig
+
+
 def test_easel_teardrop_reduces_overhang_and_keeps_rim():
-    p = easel_stand.Params()
-    assert easel_stand._hole_overhang(p) < 45 < easel_stand._hole_overhang(easel_stand.Params(teardrop=False))
+    p = easel_stand.Params(teardrop=True)
+    assert easel_stand._hole_overhang(p) < 45 < easel_stand._hole_overhang(easel_stand.Params())
     s = easel_stand.build(p)
     g = easel_stand._geom(p)
     apex = g["hole_c"] + g["hole_r"] * 2**0.5

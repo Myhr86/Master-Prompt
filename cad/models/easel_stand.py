@@ -48,7 +48,7 @@ class Params:
     support_w: float = 64.0  # bredden på støttebuen
     support_t: float = 3.0
     hole_rim: float = 7.0  # materiale rundt hullet i støtten
-    teardrop: bool = True  # spiss topp på hullet (45°), så toppen printes uten support
+    teardrop: bool = False  # valgfritt: spiss topp på hullet (45°) for mindre overheng
     fin_t: float = 4.0  # ribbe bak støtten
     lead_in: float = 1.0  # fasing på sporets fremre kant
     round: float = 6.0  # avrunding av hjørner på bunnplaten (og sporets hjørner foran)
