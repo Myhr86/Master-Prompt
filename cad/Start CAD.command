@@ -7,5 +7,7 @@ if ! command -v uv >/dev/null; then
   read -r -p "Trykk Enter for å lukke." _
   exit 1
 fi
-echo "Starter CAD-verkstedet. Første gang tar det litt tid (laster ned CadQuery)."
-uv run ui/server.py
+export PYTHONUNBUFFERED=1
+echo "Steg 1/3: Sjekker Python-pakker (første gang lastes CadQuery ned, ca. 200 MB) …"
+uv sync || { echo "Klarte ikke å installere pakkene. Se feilmeldingen over."; read -r -p "Trykk Enter for å lukke." _; exit 1; }
+uv run --no-sync python ui/server.py

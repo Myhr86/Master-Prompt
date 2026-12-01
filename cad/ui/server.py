@@ -5,6 +5,8 @@ Lytter kun på 127.0.0.1 (din egen maskin). Ingen internett eller AI trengs.
 """
 from __future__ import annotations
 
+print("Steg 2/3: Laster CadQuery (kan ta opptil et par minutter første gang etter en oppdatering) …", flush=True)
+
 import dataclasses
 import inspect
 import json
@@ -196,9 +198,10 @@ def make_server(port: int = 8765) -> ThreadingHTTPServer:
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
+    print("Steg 3/3: Starter nettsiden …", flush=True)
     srv = make_server()
     url = f"http://127.0.0.1:{srv.server_address[1]}/"
-    print(f"CAD-nettsiden kjører på {url}  (lukk dette vinduet eller trykk Ctrl+C for å stoppe)")
+    print(f"CAD-nettsiden kjører på {url}  (lukk dette vinduet eller trykk Ctrl+C for å stoppe)", flush=True)
     if "--no-browser" not in sys.argv:
         threading.Timer(0.5, webbrowser.open, args=(url,)).start()
     try:
