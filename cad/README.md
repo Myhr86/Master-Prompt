@@ -73,6 +73,7 @@ Hver bygging sjekker at:
 | Platestativ / Veggoppheng / Holder med spor | Maler | Fyll inn målene dine i nettsiden |
 | `flis_20x20cm` | Kompakt platestativ for flis 20×20 cm, 8 mm, ca. 1 kg, 70° | 60 mm bred. Tåler ca. 17° vipping. Bekreft `clearance` med testbiten. |
 | `flis_20x20cm_buet` | Lett, buet stativ for samme flis | Tynn fot med midje, støtte med hull. Ca. 44 g PLA. |
+| `flis_20x20cm_buet_uten_hull` | Samme, med hel støtte | Ingen overheng i støtten. Ca. 54 g PLA. |
 | `flis_20x20cm_stor` | Stor utgave av samme stativ | 100 mm bred. Tåler ca. 25° bakover og 27° sideveis. |
 | `flisstativ_liten_20mm` | Stativ for én flis 20×20×8, som hviler på 70° | 0,6 mm klaring og 1 mm fasing på sporkantene. Sporet vinkles automatisk mer for å kompensere for slark. |
 

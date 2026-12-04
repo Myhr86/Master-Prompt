@@ -23,7 +23,7 @@ LABELS = {
     "base_extra": "Ekstra fot bak", "lip_depth": "Dybde på sporet", "front_wall": "Fremre kant",
     "ridge_t": "Bakkant av sporet", "support_len": "Høyde på støtten (langs flisen)",
     "support_w": "Bredde på støtten", "support_t": "Tykkelse på støtten", "hole_rim": "Kant rundt hullet",
-    "edge_round": "Avrunding av sporets kanter", "fin_t": "Tykkelse på ribben", "teardrop": "Dråpeformet hull (printes uten support)", "lead_in": "Fasing foran", "round": "Avrunding av hjørner",
+    "edge_round": "Avrunding av sporets kanter", "fin_t": "Tykkelse på ribben", "hole": "Hull i støtten", "teardrop": "Dråpeformet hull (printes uten support)", "lead_in": "Fasing foran", "round": "Avrunding av hjørner",
     "nozzle": "Dysediameter", "wall_lines": "Perimeterlinjer (min. vegg)",
 }
 ADVANCED = {"edge_round", "front_bar", "foot", "front_wall", "ridge_t", "support_t", "hole_rim", "fin_t", "lead_in", "round", "base_t"}
@@ -48,6 +48,7 @@ class Params:
     support_w: float = 64.0  # bredden på støttebuen
     support_t: float = 3.0
     hole_rim: float = 7.0  # materiale rundt hullet i støtten
+    hole: bool = True  # rundt hull i støtten (av = hel støtte)
     teardrop: bool = False  # valgfritt: spiss topp på hullet (45°) for mindre overheng
     fin_t: float = 4.0  # ribbe bak støtten
     lead_in: float = 1.0  # fasing på sporets fremre kant
@@ -75,7 +76,8 @@ def _geom(p: Params) -> dict:
     # Dråpeform: spissen ligger r*sqrt(2) over senteret. Flytt hullet ned så kanten øverst beholder hole_rim.
     drop = max(0.0, hole_r * math.sqrt(2) + p.hole_rim - p.support_w / 2) if p.teardrop else 0.0
     hole_c = arch_c - drop
-    fin_u = hole_c - hole_r - 3  # ribben går opp til like under hullet
+    # ribben går opp til like under hullet; uten hull til midt på støtten
+    fin_u = hole_c - hole_r - 3 if p.hole else 0.5 * p.support_len
     pb = add(p1, n, p.support_t)
     fin_a = add(pb, u, fin_u)
     fin_b = add(pb, u, p.support_t * math.cos(a) / math.sin(a))  # bakflaten møter bunnplaten
@@ -102,9 +104,9 @@ def check(p: Params) -> list[str]:
     g = _geom(p)
     if p.support_w > p.width:
         e.append("støtten kan ikke være bredere enn foten")
-    if p.hole_rim < 2 * mw or g["hole_r"] < 5:
+    if p.hole and (p.hole_rim < 2 * mw or g["hole_r"] < 5):
         e.append("hole_rim for liten, eller støtten for smal til et hull")
-    if p.teardrop and _hole_overhang(p) > 50:
+    if p.hole and p.teardrop and _hole_overhang(p) > 50:
         e.append("hullet får for mye overheng selv med dråpeform: reduser angle")
     if g["fin_u"] < 10:
         e.append("støtten er for lav til ribbe under hullet: øk support_len eller hole_rim")
@@ -170,14 +172,19 @@ def _groove(p: Params, g: dict) -> cq.Shape:
 
 def _support(p: Params, g: dict) -> cq.Shape:
     w, ac, hc, r = p.support_w, g["arch_c"], g["hole_c"], g["hole_r"]
+    arch = (cq.Workplane("XZ").center(0, ac / 2).rect(w, ac).extrude(-p.support_t)
+            .union(cq.Workplane("XZ").center(0, ac).circle(w / 2).extrude(-p.support_t)))
+    if not p.hole:
+        return _place(p, g, arch)
     hole = cq.Workplane("XZ").workplane(offset=1).center(0, hc).circle(r).extrude(-p.support_t - 2)
     if p.teardrop:  # trekant med 90° spiss, tangent til sirkelen ved +-45°
         k = r / math.sqrt(2)
         tri = [(-k, hc + k), (0, hc + r * math.sqrt(2)), (k, hc + k), (0, hc)]
         hole = hole.union(cq.Workplane("XZ").workplane(offset=1).polyline(tri).close().extrude(-p.support_t - 2))
-    arch = (cq.Workplane("XZ").center(0, ac / 2).rect(w, ac).extrude(-p.support_t)
-            .union(cq.Workplane("XZ").center(0, ac).circle(w / 2).extrude(-p.support_t))
-            .cut(hole))
+    return _place(p, g, arch.cut(hole))
+
+
+def _place(p: Params, g: dict, arch) -> cq.Shape:
     arch = arch.val().translate(cq.Vector(p.width / 2, 0, 0))
     arch = arch.rotate(cq.Vector(0, 0, 0), cq.Vector(1, 0, 0), -(90 - p.angle))
     return arch.translate(cq.Vector(0, *g["p1"]))
@@ -213,8 +220,8 @@ def info(p: Params) -> dict:
     side = math.degrees(math.atan2(p.width / 2, g["com"][1]))
     return {"Sporbredde": f"{g['s']:.2f} mm", "Flisen hviler i": f"ca. {p.angle - tilt:.1f}°",
             "Tåler vipping bakover": f"{back:.0f}° før den velter", "Tåler vipping sideveis": f"{side:.0f}°",
-            "Hull i støtten": f"Ø {2 * g['hole_r']:.0f} mm" + (", dråpeform" if p.teardrop else ""),
-            "Største overheng i hullet": f"ca. {_hole_overhang(p):.0f}° fra loddrett"}
+            "Hull i støtten": (f"Ø {2 * g['hole_r']:.0f} mm" + (", dråpeform" if p.teardrop else "")) if p.hole else "ingen",
+            **({"Største overheng i hullet": f"ca. {_hole_overhang(p):.0f}° fra loddrett"} if p.hole else {})}
 
 
 def _hole_overhang(p: Params) -> float:
