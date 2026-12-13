@@ -76,9 +76,13 @@ def test_seed_reproducible():
     from puzzlegen.puzzle import Puzzle
     a, b = Puzzle(load_config()), Puzzle(load_config())
     for eid in a.edges:
-        assert np.array_equal(a.edges[eid].pts, b.edges[eid].pts)
+        # identical up to floating-point summation order (numpy 1.x SIMD paths can differ by ~1e-15)
+        p, q = a.edges[eid].pts, b.edges[eid].pts
+        assert p.shape == q.shape and np.allclose(p, q, rtol=0, atol=1e-9)
     c = Puzzle(load_config(overrides={"seed": 8}))
-    assert any(not np.array_equal(a.edges[e].pts, c.edges[e].pts) for e in a.edges if a.edges[e].has_knob)
+    def differs(p, q):
+        return p.shape != q.shape or not np.allclose(p, q, rtol=0, atol=1e-3)
+    assert any(differs(a.edges[e].pts, c.edges[e].pts) for e in a.edges if a.edges[e].has_knob)
 
 
 def test_config_overrides_and_validation():

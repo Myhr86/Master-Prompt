@@ -28,6 +28,9 @@ from .mesher import narrow_features
 from .tolerances import budget
 from .topology import check_topology
 
+# numpy >= 2.0 renamed trapz -> trapezoid; support both
+_trapz = getattr(np, "trapezoid", None) or np.trapz
+
 
 @dataclass
 class Check:
@@ -374,7 +377,7 @@ def validate_puzzle(puzzle, rep: Report | None = None, log=print) -> Report:
     z_i = surf.z - T * surf.nz
 
     def solid_vol(r, z):
-        return abs(np.trapezoid(np.pi * r ** 2 * np.gradient(z)))
+        return abs(_trapz(np.pi * r ** 2 * np.gradient(z)))
     ideal = solid_vol(rho_o, surf.z) - solid_vol(np.maximum(rho_i, 0), z_i)
     total = sum(float(puzzle.pieces[f.id].mesh.volume) for f in topo.faces)
     boss = 0.0
