@@ -1,0 +1,6 @@
+# small, fast configuration used by the automated tests
+name: test_small
+seed: 5
+shape: {type: capsule, diameter: 70, height: 100}
+layout: {target_pieces: 20}
+export: {renders: false}

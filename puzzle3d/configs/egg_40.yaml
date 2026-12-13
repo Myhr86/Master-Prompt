@@ -1,0 +1,5 @@
+# egg 70 x 95 mm, 40 pieces
+name: egg_40
+seed: 3
+shape: {type: egg, diameter: 70, height: 95, egg_factor: 0.18}
+layout: {target_pieces: 40}

@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>__TITLE__ – 3D puzzle viewer</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;font:13px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#1d2026;color:#e8e8e8}
+  #c{position:absolute;inset:0}
+  #ui{position:absolute;top:10px;left:10px;width:270px;background:rgba(20,22,27,.88);border:1px solid #3a3f4a;border-radius:8px;padding:10px 12px;max-height:calc(100% - 40px);overflow:auto}
+  #ui h1{font-size:14px;margin:0 0 6px}
+  #ui label{display:block;margin:6px 0 2px;color:#aab}
+  #ui select,#ui input[type=range]{width:100%}
+  .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+  .row button{flex:1;background:#2c313b;color:#ddd;border:1px solid #444b57;border-radius:5px;padding:4px 6px;cursor:pointer}
+  .row button.on{background:#3d6fb6;border-color:#5d8fd6;color:#fff}
+  #info{position:absolute;right:10px;top:10px;width:260px;background:rgba(20,22,27,.88);border:1px solid #3a3f4a;border-radius:8px;padding:10px 12px;display:none}
+  #lbl{position:absolute;inset:0;pointer-events:none}
+  .num{position:absolute;transform:translate(-50%,-50%);font-weight:700;font-size:12px;color:#fff;background:rgba(0,0,0,.55);border-radius:9px;padding:0 5px}
+  #legend{margin-top:8px;color:#99a;font-size:11px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="lbl"></div>
+<div id="ui">
+  <h1>__TITLE__</h1>
+  <div id="stats" style="color:#99a;font-size:11px"></div>
+  <label>View</label>
+  <div class="row"><button data-mode="assembled" class="on">Assembled</button><button data-mode="exploded">Exploded</button></div>
+  <label>Explode distance <span id="exv"></span></label>
+  <input id="explode" type="range" min="0" max="60" value="0" step="0.5">
+  <label>Colour</label>
+  <select id="color">
+    <option value="neighbors">Neighbour-contrast (graph colouring)</option>
+    <option value="rows">By ring row</option>
+    <option value="sequence">By assembly order</option>
+    <option value="uniform">Uniform</option>
+  </select>
+  <label>Assembly sequence: show pieces 1 … <span id="seqv"></span></label>
+  <input id="seq" type="range" min="0" max="1" value="1" step="1">
+  <div class="row"><button id="play">▶ Animate assembly</button></div>
+  <label>Cross-section</label>
+  <select id="cut"><option value="none">None</option><option value="x">Vertical (cut X)</option><option value="y">Vertical (cut Y)</option><option value="z">Horizontal (cut Z)</option></select>
+  <input id="cutpos" type="range" min="-1" max="1" value="0" step="0.005">
+  <div class="row">
+    <button id="labels" class="on">Numbers</button>
+    <button id="stand" class="on">Stand</button>
+    <button id="wire">Edges</button>
+  </div>
+  <div class="row"><button id="reset">Reset view</button><button id="inside">Interior view</button></div>
+  <div id="legend">Click a piece to inspect it. Double-click empty space to clear.<br>Numbers = assembly order. Arrow on the inside points to the top pole.</div>
+</div>
+<div id="info"></div>
+<script type="importmap">{"imports":{"three":"__THREE_URL__","three/addons/OrbitControls.js":"__ORBIT_URL__"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/OrbitControls.js';
+
+const DATA = __DATA__;
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true, preserveDrawingBuffer:true});
+renderer.setPixelRatio(window.devicePixelRatio);
+renderer.localClippingEnabled = true;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x1d2026);
+const camera = new THREE.PerspectiveCamera(35, 1, 1, 5000);
+const controls = new OrbitControls(camera, canvas);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x404050, 1.6));
+const dl = new THREE.DirectionalLight(0xffffff, 1.6); dl.position.set(200,-300,400); scene.add(dl);
+const dl2 = new THREE.DirectionalLight(0xffffff, 0.6); dl2.position.set(-300,200,-100); scene.add(dl2);
+// z-up world
+camera.up.set(0,0,1);
+
+const PALETTE = [0xe6194b,0x3cb44b,0xffe119,0x4363d8,0xf58231,0x911eb4,0x46f0f0,0xf032e6,0xbcf60c,0xfabebe,0x008080,0xe6beff];
+const clipPlane = new THREE.Plane(new THREE.Vector3(1,0,0), 0);
+const group = new THREE.Group(); scene.add(group);
+
+function decode(g){
+  const q = new Uint16Array(b64(g.pos).buffer);
+  const lo = g.lo, sc = g.scale;
+  const pos = new Float32Array(q.length);
+  for (let i=0;i<q.length;i++) pos[i] = lo[i%3] + q[i]*sc[i%3];
+  const idx = g.u32 ? new Uint32Array(b64(g.idx).buffer) : new Uint16Array(b64(g.idx).buffer);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos,3));
+  geo.setIndex(new THREE.BufferAttribute(idx,1));
+  geo.computeVertexNormals();
+  return geo;
+}
+
+const pieces = DATA.pieces.map(p => {
+  const geo = decode(p.geo);
+  const mat = new THREE.MeshStandardMaterial({color:0xcccccc, roughness:.55, metalness:.05, side:THREE.DoubleSide, clippingPlanes:[], flatShading:false});
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.userData = p;
+  const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 35), new THREE.LineBasicMaterial({color:0x111111, clippingPlanes:[]}));
+  edges.visible = false; mesh.add(edges);
+  group.add(mesh);
+  const el = document.createElement('div'); el.className='num'; el.textContent=p.number; document.getElementById('lbl').appendChild(el);
+  return {p, mesh, edges, el, axis:new THREE.Vector3(...p.axis), center:new THREE.Vector3(...p.center)};
+});
+let standMesh = null;
+if (DATA.stand){
+  const geo = decode(DATA.stand);
+  standMesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({color:0x6b5a4a, roughness:.7, clippingPlanes:[]}));
+  scene.add(standMesh);
+}
+const N = pieces.length;
+document.getElementById('stats').textContent = `${N} pieces · ${DATA.meta.shape} · H ${DATA.meta.height} mm · Ø ${DATA.meta.diameter} mm · clearance ${DATA.meta.clearance} mm`;
+
+const state = {explode:0, color:'neighbors', seq:N, cut:'none', cutpos:0, labels:true, stand:true, wire:false, selected:null, anim:null};
+const seqEl = document.getElementById('seq'); seqEl.max = N; seqEl.value = N;
+
+function applyColors(){
+  for (const o of pieces){
+    let c;
+    const p = o.p;
+    if (state.color==='neighbors') c = PALETTE[p.color % PALETTE.length];
+    else if (state.color==='rows') c = PALETTE[(p.row+1) % PALETTE.length];
+    else if (state.color==='sequence') c = new THREE.Color().setHSL(0.7*p.order/(N-1), .65, .55).getHex();
+    else c = 0xd8d2c4;
+    if (state.selected && state.selected !== o) c = new THREE.Color(c).lerp(new THREE.Color(0x555555), 0.75).getHex();
+    o.mesh.material.color.setHex(c);
+  }
+}
+function layout(t){
+  const k = state.seq;
+  for (const o of pieces){
+    const ord = o.p.order;
+    let off = state.explode;
+    o.mesh.visible = ord < k;
+    if (state.anim && ord === k-1) off += state.anim.offset;
+    o.mesh.position.copy(o.axis).multiplyScalar(off);
+  }
+  if (standMesh) { standMesh.visible = state.stand; standMesh.position.set(0,0,-state.explode*0.8); }
+}
+function applyCut(){
+  const planes = state.cut==='none' ? [] : [clipPlane];
+  const R = DATA.meta.extent;
+  if (state.cut==='x') clipPlane.set(new THREE.Vector3(1,0,0), -state.cutpos*R.x);
+  if (state.cut==='y') clipPlane.set(new THREE.Vector3(0,1,0), -state.cutpos*R.y);
+  if (state.cut==='z') clipPlane.set(new THREE.Vector3(0,0,-1), state.cutpos*R.z);
+  for (const o of pieces){ o.mesh.material.clippingPlanes = planes; o.edges.material.clippingPlanes = planes; }
+  if (standMesh) standMesh.material.clippingPlanes = planes;
+}
+function updateLabels(){
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  const v = new THREE.Vector3();
+  const camDir = new THREE.Vector3(); camera.getWorldDirection(camDir);
+  for (const o of pieces){
+    const show = state.labels && o.mesh.visible;
+    if (!show){ o.el.style.display='none'; continue; }
+    v.copy(o.center).addScaledVector(o.axis, 2 + o.mesh.position.dot(o.axis));
+    // hide labels on the far side
+    const toCam = new THREE.Vector3().subVectors(camera.position, v).normalize();
+    if (toCam.dot(o.axis) < 0.05 && state.cut==='none'){ o.el.style.display='none'; continue; }
+    v.project(camera);
+    o.el.style.display='block';
+    o.el.style.left = ((v.x+1)/2*w)+'px'; o.el.style.top = ((1-v.y)/2*h)+'px';
+  }
+}
+function resetView(){
+  const R = DATA.meta.extent;
+  camera.position.set(R.z*2.6, -R.z*3.4, R.z*1.4);
+  controls.target.set(0,0,0); controls.update();
+}
+function resize(){
+  const w = window.innerWidth, h = window.innerHeight;
+  renderer.setSize(w,h,false); camera.aspect = w/h; camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', resize);
+
+// ---- UI
+const $ = id => document.getElementById(id);
+document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => {
+  document.querySelectorAll('[data-mode]').forEach(x => x.classList.toggle('on', x===b));
+  state.explode = b.dataset.mode==='exploded' ? 30 : 0; $('explode').value = state.explode; render();
+});
+$('explode').oninput = e => { state.explode = +e.target.value; render(); };
+$('color').onchange = e => { state.color = e.target.value; render(); };
+seqEl.oninput = e => { state.seq = +e.target.value; render(); };
+$('cut').onchange = e => { state.cut = e.target.value; applyCut(); render(); };
+$('cutpos').oninput = e => { state.cutpos = +e.target.value; applyCut(); render(); };
+const toggle = (id,key,fn) => $(id).onclick = () => { state[key]=!state[key]; $(id).classList.toggle('on',state[key]); if(fn)fn(); render(); };
+toggle('labels','labels'); toggle('stand','stand');
+toggle('wire','wire',()=>pieces.forEach(o=>o.edges.visible=state.wire));
+$('reset').onclick = () => { resetView(); render(); };
+$('inside').onclick = () => { state.cut='x'; $('cut').value='x'; state.cutpos=0; $('cutpos').value=0; applyCut();
+  const R = DATA.meta.extent; camera.position.set(-R.z*2.8, -R.z*0.4, R.z*0.5); controls.target.set(0,0,0); controls.update(); render(); };
+$('play').onclick = () => {
+  let k = 1; state.seq = 1;
+  const step = () => {
+    state.anim = {offset: 40}; state.seq = k; seqEl.value = k;
+    const t0 = performance.now();
+    const tick = now => {
+      const f = Math.min(1,(now-t0)/450);
+      state.anim.offset = 40*(1-f)*(1-f); render();
+      if (f<1) requestAnimationFrame(tick); else { state.anim=null; if (++k<=N) setTimeout(step, 60); else render(); }
+    };
+    requestAnimationFrame(tick);
+  };
+  step();
+};
+
+const ray = new THREE.Raycaster(); const mouse = new THREE.Vector2();
+canvas.addEventListener('click', ev => {
+  mouse.set(ev.clientX/canvas.clientWidth*2-1, -(ev.clientY/canvas.clientHeight)*2+1);
+  ray.setFromCamera(mouse, camera);
+  const hits = ray.intersectObjects(pieces.filter(o=>o.mesh.visible).map(o=>o.mesh), false);
+  if (!hits.length) return;
+  const o = pieces.find(x => x.mesh === hits[0].object);
+  state.selected = o; showInfo(o); render();
+});
+canvas.addEventListener('dblclick', () => { state.selected=null; $('info').style.display='none'; render(); });
+function showInfo(o){
+  const p = o.p, el = $('info');
+  el.style.display='block';
+  el.innerHTML = `<b>Piece #${p.number}</b> (${p.kind}${p.kind==='ring'?', row '+p.row:''})<br>
+  Assembly step ${p.order+1} of ${N}${p.final?' — <b>final locking piece</b>':''}<br>
+  Neighbours: ${p.neighbors.join(', ')}<br>
+  Placed after: ${p.before.join(', ')||'—'}<br>
+  Knobs (male): ${p.male} · sockets (female): ${p.female}<br>
+  Volume ${p.volume.toFixed(0)} mm³ · ${p.tris} triangles<br>
+  Insertion axis (${p.axis.map(v=>v.toFixed(2)).join(', ')})`;
+}
+
+function render(){ applyColors(); layout(); renderer.render(scene,camera); updateLabels(); }
+controls.addEventListener('change', render);
+
+// ---- URL hash presets (used for automated screenshots), e.g. #mode=exploded&color=rows&cut=x&seq=10&labels=0&view=top
+function applyHash(){
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (h.has('explode')) state.explode = +h.get('explode');
+  if (h.get('mode')==='exploded') state.explode = h.has('explode') ? +h.get('explode') : 30;
+  if (h.has('color')) state.color = h.get('color');
+  if (h.has('seq')) state.seq = +h.get('seq');
+  if (h.has('cut')) { state.cut = h.get('cut'); state.cutpos = +(h.get('cutpos')||0); }
+  if (h.has('labels')) state.labels = h.get('labels')==='1';
+  if (h.has('stand')) state.stand = h.get('stand')==='1';
+  if (h.has('wire')) { state.wire = h.get('wire')==='1'; pieces.forEach(o=>o.edges.visible=state.wire); }
+  if (h.has('select')) { const o = pieces.find(x=>x.p.number===+h.get('select')); if (o){ state.selected=o; showInfo(o);} }
+  $('color').value = state.color; seqEl.value = state.seq; $('explode').value = state.explode; $('cut').value = state.cut; $('cutpos').value = state.cutpos;
+  applyCut(); resetView();
+  const R = DATA.meta.extent;
+  const v = h.get('view');
+  if (v==='top') camera.position.set(0.01,-0.01,R.z*4.2);
+  if (v==='bottom') camera.position.set(0.01,-0.01,-R.z*4.2);
+  if (v==='side') camera.position.set(0,-R.z*4.2,0);
+  if (v==='inside') camera.position.set(-R.z*2.8,-R.z*0.4,R.z*0.5);
+  if (v==='cutview') camera.position.set(-R.z*3.6,-R.z*2.6,R.z*1.3);
+  if (v==='iso_up') camera.position.set(R.z*1.6,-R.z*2.2,R.z*2.0);
+  if (v==='iso_down') camera.position.set(R.z*1.6,-R.z*2.2,-R.z*2.0);
+  if (h.has('zoom')) { camera.position.multiplyScalar(1/ +h.get('zoom')); }
+  if (h.has('target')) { const t=h.get('target').split(',').map(Number); controls.target.set(...t); camera.position.add(new THREE.Vector3(...t)); }
+  controls.update();
+}
+resize(); applyHash(); render();
+window.addEventListener('hashchange', () => { applyHash(); render(); });
+document.title = document.title + ' ';
+window.__ready = true;
+</script>
+</body>
+</html>

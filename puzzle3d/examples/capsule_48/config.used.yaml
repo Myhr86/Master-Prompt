@@ -1,0 +1,102 @@
+name: capsule_48
+seed: 7
+shape:
+  type: capsule
+  height: 150.0
+  diameter: 90.0
+  egg_factor: 0.18
+  end_radius: 15.0
+shell:
+  thickness: 2.4
+layout:
+  target_pieces: 48
+  rows: null
+  columns: null
+  cap_scale: 1.0
+  min_edge_length: 3.0
+  assembly_start: top
+  min_axis_separation_deg: 15.0
+  max_axis_tilt_deg: 25.0
+connector:
+  neck_width: 4.6
+  head_diameter: 7.4
+  depth: 8.6
+  neck_fillet: 1.2
+  head_fillet: 0.8
+  curvature: 1.0
+  min_edge_length: 14.0
+  position_jitter: 0.07
+  size_jitter: 0.06
+  skew_jitter_deg: 7.0
+  wobble: 0.35
+  ruling_ramp: 3.0
+  knob_zone_margin: 0.6
+tolerance:
+  clearance: 0.2
+  chamfer_outer: 0.3
+  chamfer_inner: 0.35
+  min_feature: 2.6
+numbering:
+  enabled: true
+  text_height: 6.0
+  depth: 0.45
+  arrow: true
+  font: DejaVu Sans:bold
+final_piece:
+  pull_boss: true
+  boss_diameter: 9.0
+  boss_height: 4.0
+  detents: true
+  detent_radius: 1.0
+  detent_interference: 0.18
+stand:
+  enabled: true
+  facets: 8
+  height: 26.0
+  base_radius: 42.0
+  top_radius: 31.0
+  cradle_depth: 9.0
+  cradle_clearance: 0.6
+  chamfer: 0.8
+calibration:
+  enabled: true
+  clearances:
+  - 0.1
+  - 0.15
+  - 0.2
+  - 0.25
+  - 0.3
+  - 0.35
+  regions:
+  - cylinder
+  - transition
+  - pole
+  final_lock: true
+  final_lock_clearances: null
+  coupon_half_length: 9.5
+  coupon_width: 13.5
+  label_height: 3.6
+mesh:
+  edge_spacing: 0.25
+  face_max_area: 1.6
+export:
+  formats:
+  - stl
+  - 3mf
+  - glb
+  bed_size:
+  - 220.0
+  - 220.0
+  plate_spacing: 4.0
+  viewer: true
+  renders: true
+  step: false
+validation:
+  self_intersection: true
+  insertion_sweep: true
+  locking: true
+  gap_samples: 400
+  strict: true
+material: PLA+ or PETG
+nozzle_diameter: 0.4
+layer_height: 0.16

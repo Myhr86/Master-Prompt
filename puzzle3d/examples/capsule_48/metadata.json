@@ -1,0 +1,1423 @@
+{
+ "name": "capsule_48",
+ "seed": 7,
+ "units": "mm",
+ "shape": "capsule",
+ "height": 150.0,
+ "diameter": 90.0,
+ "shell": 2.4,
+ "clearance_total_mm": 0.2,
+ "clearance_convention": "TOTAL gap between mating walls; each wall is offset by clearance/2",
+ "pieces": [
+  {
+   "number": 1,
+   "id": 47,
+   "row": 6,
+   "kind": "cap",
+   "order": 0,
+   "volume_mm3": 2437.8,
+   "print_size_mm": [
+    42.8,
+    47.6,
+    8.7
+   ],
+   "overhang_area_mm2": 959.5,
+   "final": false
+  },
+  {
+   "number": 2,
+   "id": 41,
+   "row": 5,
+   "kind": "ring",
+   "order": 1,
+   "volume_mm3": 1626.4,
+   "print_size_mm": [
+    37.3,
+    36.1,
+    8.6
+   ],
+   "overhang_area_mm2": 638.4,
+   "final": false
+  },
+  {
+   "number": 3,
+   "id": 42,
+   "row": 5,
+   "kind": "ring",
+   "order": 2,
+   "volume_mm3": 1647.6,
+   "print_size_mm": [
+    41.7,
+    29.1,
+    8.4
+   ],
+   "overhang_area_mm2": 654.5,
+   "final": false
+  },
+  {
+   "number": 4,
+   "id": 43,
+   "row": 5,
+   "kind": "ring",
+   "order": 3,
+   "volume_mm3": 1531.3,
+   "print_size_mm": [
+    37.3,
+    36.5,
+    7.3
+   ],
+   "overhang_area_mm2": 608.6,
+   "final": false
+  },
+  {
+   "number": 5,
+   "id": 44,
+   "row": 5,
+   "kind": "ring",
+   "order": 4,
+   "volume_mm3": 1663.6,
+   "print_size_mm": [
+    40.8,
+    35.3,
+    8.8
+   ],
+   "overhang_area_mm2": 660.3,
+   "final": false
+  },
+  {
+   "number": 6,
+   "id": 45,
+   "row": 5,
+   "kind": "ring",
+   "order": 5,
+   "volume_mm3": 2143.8,
+   "print_size_mm": [
+    43.6,
+    35.4,
+    8.5
+   ],
+   "overhang_area_mm2": 859.9,
+   "final": false
+  },
+  {
+   "number": 7,
+   "id": 46,
+   "row": 5,
+   "kind": "ring",
+   "order": 6,
+   "volume_mm3": 2059.0,
+   "print_size_mm": [
+    40.0,
+    43.1,
+    8.5
+   ],
+   "overhang_area_mm2": 835.5,
+   "final": false
+  },
+  {
+   "number": 8,
+   "id": 33,
+   "row": 4,
+   "kind": "ring",
+   "order": 7,
+   "volume_mm3": 1690.3,
+   "print_size_mm": [
+    35.6,
+    35.9,
+    7.2
+   ],
+   "overhang_area_mm2": 675.6,
+   "final": false
+  },
+  {
+   "number": 9,
+   "id": 34,
+   "row": 4,
+   "kind": "ring",
+   "order": 8,
+   "volume_mm3": 2220.5,
+   "print_size_mm": [
+    43.4,
+    36.2,
+    10.4
+   ],
+   "overhang_area_mm2": 901.8,
+   "final": false
+  },
+  {
+   "number": 10,
+   "id": 35,
+   "row": 4,
+   "kind": "ring",
+   "order": 9,
+   "volume_mm3": 2208.5,
+   "print_size_mm": [
+    41.4,
+    43.7,
+    9.7
+   ],
+   "overhang_area_mm2": 894.5,
+   "final": false
+  },
+  {
+   "number": 11,
+   "id": 36,
+   "row": 4,
+   "kind": "ring",
+   "order": 10,
+   "volume_mm3": 2427.4,
+   "print_size_mm": [
+    47.5,
+    43.1,
+    9.7
+   ],
+   "overhang_area_mm2": 985.0,
+   "final": false
+  },
+  {
+   "number": 12,
+   "id": 37,
+   "row": 4,
+   "kind": "ring",
+   "order": 11,
+   "volume_mm3": 2182.2,
+   "print_size_mm": [
+    40.7,
+    36.0,
+    8.5
+   ],
+   "overhang_area_mm2": 880.7,
+   "final": false
+  },
+  {
+   "number": 13,
+   "id": 38,
+   "row": 4,
+   "kind": "ring",
+   "order": 12,
+   "volume_mm3": 2058.4,
+   "print_size_mm": [
+    34.2,
+    43.1,
+    8.1
+   ],
+   "overhang_area_mm2": 836.4,
+   "final": false
+  },
+  {
+   "number": 14,
+   "id": 39,
+   "row": 4,
+   "kind": "ring",
+   "order": 13,
+   "volume_mm3": 2357.3,
+   "print_size_mm": [
+    50.4,
+    36.1,
+    10.5
+   ],
+   "overhang_area_mm2": 958.6,
+   "final": false
+  },
+  {
+   "number": 15,
+   "id": 40,
+   "row": 4,
+   "kind": "ring",
+   "order": 14,
+   "volume_mm3": 1861.9,
+   "print_size_mm": [
+    34.3,
+    36.0,
+    7.3
+   ],
+   "overhang_area_mm2": 756.1,
+   "final": false
+  },
+  {
+   "number": 16,
+   "id": 24,
+   "row": 3,
+   "kind": "ring",
+   "order": 15,
+   "volume_mm3": 1580.0,
+   "print_size_mm": [
+    36.6,
+    27.9,
+    7.5
+   ],
+   "overhang_area_mm2": 618.7,
+   "final": false
+  },
+  {
+   "number": 17,
+   "id": 25,
+   "row": 3,
+   "kind": "ring",
+   "order": 16,
+   "volume_mm3": 2209.1,
+   "print_size_mm": [
+    46.1,
+    36.4,
+    9.1
+   ],
+   "overhang_area_mm2": 887.4,
+   "final": false
+  },
+  {
+   "number": 18,
+   "id": 26,
+   "row": 3,
+   "kind": "ring",
+   "order": 17,
+   "volume_mm3": 1729.1,
+   "print_size_mm": [
+    30.7,
+    36.3,
+    5.1
+   ],
+   "overhang_area_mm2": 690.5,
+   "final": false
+  },
+  {
+   "number": 19,
+   "id": 27,
+   "row": 3,
+   "kind": "ring",
+   "order": 18,
+   "volume_mm3": 1970.0,
+   "print_size_mm": [
+    45.9,
+    28.2,
+    9.0
+   ],
+   "overhang_area_mm2": 792.4,
+   "final": false
+  },
+  {
+   "number": 20,
+   "id": 28,
+   "row": 3,
+   "kind": "ring",
+   "order": 19,
+   "volume_mm3": 1835.7,
+   "print_size_mm": [
+    38.1,
+    36.3,
+    7.9
+   ],
+   "overhang_area_mm2": 736.1,
+   "final": false
+  },
+  {
+   "number": 21,
+   "id": 29,
+   "row": 3,
+   "kind": "ring",
+   "order": 20,
+   "volume_mm3": 1747.1,
+   "print_size_mm": [
+    30.8,
+    36.4,
+    5.1
+   ],
+   "overhang_area_mm2": 702.4,
+   "final": false
+  },
+  {
+   "number": 22,
+   "id": 30,
+   "row": 3,
+   "kind": "ring",
+   "order": 21,
+   "volume_mm3": 1962.7,
+   "print_size_mm": [
+    38.2,
+    36.5,
+    8.9
+   ],
+   "overhang_area_mm2": 793.8,
+   "final": false
+  },
+  {
+   "number": 23,
+   "id": 31,
+   "row": 3,
+   "kind": "ring",
+   "order": 22,
+   "volume_mm3": 1846.7,
+   "print_size_mm": [
+    37.0,
+    36.4,
+    8.6
+   ],
+   "overhang_area_mm2": 740.4,
+   "final": false
+  },
+  {
+   "number": 24,
+   "id": 32,
+   "row": 3,
+   "kind": "ring",
+   "order": 23,
+   "volume_mm3": 2239.1,
+   "print_size_mm": [
+    42.1,
+    36.2,
+    10.1
+   ],
+   "overhang_area_mm2": 905.0,
+   "final": false
+  },
+  {
+   "number": 25,
+   "id": 15,
+   "row": 2,
+   "kind": "ring",
+   "order": 24,
+   "volume_mm3": 1817.4,
+   "print_size_mm": [
+    36.3,
+    36.0,
+    11.6
+   ],
+   "overhang_area_mm2": 721.5,
+   "final": false
+  },
+  {
+   "number": 26,
+   "id": 16,
+   "row": 2,
+   "kind": "ring",
+   "order": 25,
+   "volume_mm3": 1731.0,
+   "print_size_mm": [
+    38.2,
+    28.0,
+    11.6
+   ],
+   "overhang_area_mm2": 692.9,
+   "final": false
+  },
+  {
+   "number": 27,
+   "id": 17,
+   "row": 2,
+   "kind": "ring",
+   "order": 26,
+   "volume_mm3": 1968.3,
+   "print_size_mm": [
+    38.4,
+    35.1,
+    13.4
+   ],
+   "overhang_area_mm2": 794.7,
+   "final": false
+  },
+  {
+   "number": 28,
+   "id": 18,
+   "row": 2,
+   "kind": "ring",
+   "order": 27,
+   "volume_mm3": 1946.6,
+   "print_size_mm": [
+    38.1,
+    36.2,
+    11.7
+   ],
+   "overhang_area_mm2": 788.6,
+   "final": false
+  },
+  {
+   "number": 29,
+   "id": 19,
+   "row": 2,
+   "kind": "ring",
+   "order": 28,
+   "volume_mm3": 1929.5,
+   "print_size_mm": [
+    30.9,
+    41.5,
+    12.8
+   ],
+   "overhang_area_mm2": 782.6,
+   "final": false
+  },
+  {
+   "number": 30,
+   "id": 20,
+   "row": 2,
+   "kind": "ring",
+   "order": 29,
+   "volume_mm3": 1724.6,
+   "print_size_mm": [
+    38.3,
+    28.0,
+    12.4
+   ],
+   "overhang_area_mm2": 692.2,
+   "final": false
+  },
+  {
+   "number": 31,
+   "id": 21,
+   "row": 2,
+   "kind": "ring",
+   "order": 30,
+   "volume_mm3": 1955.5,
+   "print_size_mm": [
+    38.4,
+    35.0,
+    13.8
+   ],
+   "overhang_area_mm2": 790.8,
+   "final": false
+  },
+  {
+   "number": 32,
+   "id": 22,
+   "row": 2,
+   "kind": "ring",
+   "order": 31,
+   "volume_mm3": 1842.0,
+   "print_size_mm": [
+    44.1,
+    27.9,
+    11.4
+   ],
+   "overhang_area_mm2": 736.4,
+   "final": false
+  },
+  {
+   "number": 33,
+   "id": 23,
+   "row": 2,
+   "kind": "ring",
+   "order": 32,
+   "volume_mm3": 2034.9,
+   "print_size_mm": [
+    41.9,
+    28.1,
+    13.8
+   ],
+   "overhang_area_mm2": 820.9,
+   "final": false
+  },
+  {
+   "number": 34,
+   "id": 7,
+   "row": 1,
+   "kind": "ring",
+   "order": 33,
+   "volume_mm3": 1774.7,
+   "print_size_mm": [
+    34.1,
+    35.1,
+    13.8
+   ],
+   "overhang_area_mm2": 699.4,
+   "final": false
+  },
+  {
+   "number": 35,
+   "id": 8,
+   "row": 1,
+   "kind": "ring",
+   "order": 34,
+   "volume_mm3": 2318.6,
+   "print_size_mm": [
+    41.4,
+    42.3,
+    14.2
+   ],
+   "overhang_area_mm2": 935.1,
+   "final": false
+  },
+  {
+   "number": 36,
+   "id": 9,
+   "row": 1,
+   "kind": "ring",
+   "order": 35,
+   "volume_mm3": 1921.4,
+   "print_size_mm": [
+    48.2,
+    27.7,
+    11.6
+   ],
+   "overhang_area_mm2": 764.1,
+   "final": false
+  },
+  {
+   "number": 37,
+   "id": 10,
+   "row": 1,
+   "kind": "ring",
+   "order": 36,
+   "volume_mm3": 1995.1,
+   "print_size_mm": [
+    34.0,
+    42.0,
+    14.8
+   ],
+   "overhang_area_mm2": 800.2,
+   "final": false
+  },
+  {
+   "number": 38,
+   "id": 11,
+   "row": 1,
+   "kind": "ring",
+   "order": 37,
+   "volume_mm3": 2306.4,
+   "print_size_mm": [
+    41.2,
+    42.0,
+    14.8
+   ],
+   "overhang_area_mm2": 929.9,
+   "final": false
+  },
+  {
+   "number": 39,
+   "id": 12,
+   "row": 1,
+   "kind": "ring",
+   "order": 38,
+   "volume_mm3": 2072.4,
+   "print_size_mm": [
+    41.3,
+    34.9,
+    11.6
+   ],
+   "overhang_area_mm2": 832.8,
+   "final": false
+  },
+  {
+   "number": 40,
+   "id": 13,
+   "row": 1,
+   "kind": "ring",
+   "order": 39,
+   "volume_mm3": 2167.8,
+   "print_size_mm": [
+    47.8,
+    35.2,
+    14.2
+   ],
+   "overhang_area_mm2": 866.8,
+   "final": false
+  },
+  {
+   "number": 41,
+   "id": 14,
+   "row": 1,
+   "kind": "ring",
+   "order": 40,
+   "volume_mm3": 2084.7,
+   "print_size_mm": [
+    41.3,
+    35.3,
+    13.9
+   ],
+   "overhang_area_mm2": 843.6,
+   "final": false
+  },
+  {
+   "number": 42,
+   "id": 1,
+   "row": 0,
+   "kind": "ring",
+   "order": 41,
+   "volume_mm3": 1980.6,
+   "print_size_mm": [
+    42.6,
+    36.7,
+    8.1
+   ],
+   "overhang_area_mm2": 794.3,
+   "final": false
+  },
+  {
+   "number": 43,
+   "id": 2,
+   "row": 0,
+   "kind": "ring",
+   "order": 42,
+   "volume_mm3": 1398.4,
+   "print_size_mm": [
+    37.3,
+    34.9,
+    9.6
+   ],
+   "overhang_area_mm2": 555.2,
+   "final": false
+  },
+  {
+   "number": 44,
+   "id": 3,
+   "row": 0,
+   "kind": "ring",
+   "order": 43,
+   "volume_mm3": 1939.8,
+   "print_size_mm": [
+    42.7,
+    35.0,
+    9.6
+   ],
+   "overhang_area_mm2": 783.2,
+   "final": false
+  },
+  {
+   "number": 45,
+   "id": 4,
+   "row": 0,
+   "kind": "ring",
+   "order": 44,
+   "volume_mm3": 1542.8,
+   "print_size_mm": [
+    39.7,
+    28.8,
+    7.6
+   ],
+   "overhang_area_mm2": 614.8,
+   "final": false
+  },
+  {
+   "number": 46,
+   "id": 5,
+   "row": 0,
+   "kind": "ring",
+   "order": 45,
+   "volume_mm3": 1919.2,
+   "print_size_mm": [
+    39.8,
+    41.4,
+    9.5
+   ],
+   "overhang_area_mm2": 773.9,
+   "final": false
+  },
+  {
+   "number": 47,
+   "id": 6,
+   "row": 0,
+   "kind": "ring",
+   "order": 46,
+   "volume_mm3": 1676.7,
+   "print_size_mm": [
+    37.3,
+    36.3,
+    9.5
+   ],
+   "overhang_area_mm2": 678.9,
+   "final": false
+  },
+  {
+   "number": 48,
+   "id": 0,
+   "row": -1,
+   "kind": "cap",
+   "order": 47,
+   "volume_mm3": 2860.6,
+   "print_size_mm": [
+    42.6,
+    40.9,
+    13.7
+   ],
+   "overhang_area_mm2": 1067.5,
+   "final": true
+  }
+ ],
+ "plates": [
+  {
+   "plate": "plate_01",
+   "pieces": [
+    "piece_11",
+    "piece_01",
+    "piece_35",
+    "piece_10",
+    "piece_38",
+    "piece_48",
+    "piece_07",
+    "piece_46",
+    "piece_42",
+    "piece_04",
+    "piece_22",
+    "piece_17",
+    "piece_23",
+    "piece_20",
+    "piece_47",
+    "piece_28",
+    "piece_24",
+    "piece_09",
+    "piece_14",
+    "piece_02",
+    "piece_25",
+    "piece_12",
+    "piece_08"
+   ]
+  },
+  {
+   "plate": "plate_02",
+   "pieces": [
+    "piece_06",
+    "piece_41",
+    "piece_05",
+    "piece_40",
+    "piece_27",
+    "piece_44",
+    "piece_31",
+    "piece_39",
+    "piece_43",
+    "piece_15",
+    "piece_13",
+    "piece_34",
+    "piece_37",
+    "piece_29",
+    "piece_21",
+    "piece_18",
+    "piece_03",
+    "piece_45",
+    "piece_19",
+    "piece_33",
+    "piece_26",
+    "piece_30",
+    "piece_16",
+    "piece_32",
+    "piece_36"
+   ]
+  }
+ ],
+ "calibration": [
+  {
+   "name": "C10_A",
+   "region": "cylinder",
+   "clearance_total_mm": 0.1,
+   "label": "C10A",
+   "edge": "102",
+   "piece": "16"
+  },
+  {
+   "name": "C15_A",
+   "region": "cylinder",
+   "clearance_total_mm": 0.15,
+   "label": "C15A",
+   "edge": "102",
+   "piece": "16"
+  },
+  {
+   "name": "C20_A",
+   "region": "cylinder",
+   "clearance_total_mm": 0.2,
+   "label": "C20A",
+   "edge": "102",
+   "piece": "16"
+  },
+  {
+   "name": "C25_A",
+   "region": "cylinder",
+   "clearance_total_mm": 0.25,
+   "label": "C25A",
+   "edge": "102",
+   "piece": "16"
+  },
+  {
+   "name": "C30_A",
+   "region": "cylinder",
+   "clearance_total_mm": 0.3,
+   "label": "C30A",
+   "edge": "102",
+   "piece": "16"
+  },
+  {
+   "name": "C35_A",
+   "region": "cylinder",
+   "clearance_total_mm": 0.35,
+   "label": "C35A",
+   "edge": "102",
+   "piece": "16"
+  },
+  {
+   "name": "C10_B",
+   "region": "cylinder",
+   "clearance_total_mm": 0.1,
+   "label": "C10B",
+   "edge": "102",
+   "piece": "17"
+  },
+  {
+   "name": "C15_B",
+   "region": "cylinder",
+   "clearance_total_mm": 0.15,
+   "label": "C15B",
+   "edge": "102",
+   "piece": "17"
+  },
+  {
+   "name": "C20_B",
+   "region": "cylinder",
+   "clearance_total_mm": 0.2,
+   "label": "C20B",
+   "edge": "102",
+   "piece": "17"
+  },
+  {
+   "name": "C25_B",
+   "region": "cylinder",
+   "clearance_total_mm": 0.25,
+   "label": "C25B",
+   "edge": "102",
+   "piece": "17"
+  },
+  {
+   "name": "C30_B",
+   "region": "cylinder",
+   "clearance_total_mm": 0.3,
+   "label": "C30B",
+   "edge": "102",
+   "piece": "17"
+  },
+  {
+   "name": "C35_B",
+   "region": "cylinder",
+   "clearance_total_mm": 0.35,
+   "label": "C35B",
+   "edge": "102",
+   "piece": "17"
+  },
+  {
+   "name": "T10_A",
+   "region": "transition",
+   "clearance_total_mm": 0.1,
+   "label": "T10A",
+   "edge": "27",
+   "piece": "29"
+  },
+  {
+   "name": "T15_A",
+   "region": "transition",
+   "clearance_total_mm": 0.15,
+   "label": "T15A",
+   "edge": "27",
+   "piece": "29"
+  },
+  {
+   "name": "T20_A",
+   "region": "transition",
+   "clearance_total_mm": 0.2,
+   "label": "T20A",
+   "edge": "27",
+   "piece": "29"
+  },
+  {
+   "name": "T25_A",
+   "region": "transition",
+   "clearance_total_mm": 0.25,
+   "label": "T25A",
+   "edge": "27",
+   "piece": "29"
+  },
+  {
+   "name": "T30_A",
+   "region": "transition",
+   "clearance_total_mm": 0.3,
+   "label": "T30A",
+   "edge": "27",
+   "piece": "29"
+  },
+  {
+   "name": "T35_A",
+   "region": "transition",
+   "clearance_total_mm": 0.35,
+   "label": "T35A",
+   "edge": "27",
+   "piece": "29"
+  },
+  {
+   "name": "T10_B",
+   "region": "transition",
+   "clearance_total_mm": 0.1,
+   "label": "T10B",
+   "edge": "27",
+   "piece": "37"
+  },
+  {
+   "name": "T15_B",
+   "region": "transition",
+   "clearance_total_mm": 0.15,
+   "label": "T15B",
+   "edge": "27",
+   "piece": "37"
+  },
+  {
+   "name": "T20_B",
+   "region": "transition",
+   "clearance_total_mm": 0.2,
+   "label": "T20B",
+   "edge": "27",
+   "piece": "37"
+  },
+  {
+   "name": "T25_B",
+   "region": "transition",
+   "clearance_total_mm": 0.25,
+   "label": "T25B",
+   "edge": "27",
+   "piece": "37"
+  },
+  {
+   "name": "T30_B",
+   "region": "transition",
+   "clearance_total_mm": 0.3,
+   "label": "T30B",
+   "edge": "27",
+   "piece": "37"
+  },
+  {
+   "name": "T35_B",
+   "region": "transition",
+   "clearance_total_mm": 0.35,
+   "label": "T35B",
+   "edge": "27",
+   "piece": "37"
+  },
+  {
+   "name": "P10_A",
+   "region": "pole",
+   "clearance_total_mm": 0.1,
+   "label": "P10A",
+   "edge": "72",
+   "piece": "1"
+  },
+  {
+   "name": "P15_A",
+   "region": "pole",
+   "clearance_total_mm": 0.15,
+   "label": "P15A",
+   "edge": "72",
+   "piece": "1"
+  },
+  {
+   "name": "P20_A",
+   "region": "pole",
+   "clearance_total_mm": 0.2,
+   "label": "P20A",
+   "edge": "72",
+   "piece": "1"
+  },
+  {
+   "name": "P25_A",
+   "region": "pole",
+   "clearance_total_mm": 0.25,
+   "label": "P25A",
+   "edge": "72",
+   "piece": "1"
+  },
+  {
+   "name": "P30_A",
+   "region": "pole",
+   "clearance_total_mm": 0.3,
+   "label": "P30A",
+   "edge": "72",
+   "piece": "1"
+  },
+  {
+   "name": "P35_A",
+   "region": "pole",
+   "clearance_total_mm": 0.35,
+   "label": "P35A",
+   "edge": "72",
+   "piece": "1"
+  },
+  {
+   "name": "P10_B",
+   "region": "pole",
+   "clearance_total_mm": 0.1,
+   "label": "P10B",
+   "edge": "72",
+   "piece": "2"
+  },
+  {
+   "name": "P15_B",
+   "region": "pole",
+   "clearance_total_mm": 0.15,
+   "label": "P15B",
+   "edge": "72",
+   "piece": "2"
+  },
+  {
+   "name": "P20_B",
+   "region": "pole",
+   "clearance_total_mm": 0.2,
+   "label": "P20B",
+   "edge": "72",
+   "piece": "2"
+  },
+  {
+   "name": "P25_B",
+   "region": "pole",
+   "clearance_total_mm": 0.25,
+   "label": "P25B",
+   "edge": "72",
+   "piece": "2"
+  },
+  {
+   "name": "P30_B",
+   "region": "pole",
+   "clearance_total_mm": 0.3,
+   "label": "P30B",
+   "edge": "72",
+   "piece": "2"
+  },
+  {
+   "name": "P35_B",
+   "region": "pole",
+   "clearance_total_mm": 0.35,
+   "label": "P35B",
+   "edge": "72",
+   "piece": "2"
+  },
+  {
+   "name": "L10_cap",
+   "region": "final_lock",
+   "clearance_total_mm": 0.1,
+   "label": "L10 cap",
+   "piece": "48"
+  },
+  {
+   "name": "L10_collar",
+   "region": "final_lock",
+   "clearance_total_mm": 0.1,
+   "label": "L10 collar",
+   "piece": "neighbours of 48"
+  },
+  {
+   "name": "L15_cap",
+   "region": "final_lock",
+   "clearance_total_mm": 0.15,
+   "label": "L15 cap",
+   "piece": "48"
+  },
+  {
+   "name": "L15_collar",
+   "region": "final_lock",
+   "clearance_total_mm": 0.15,
+   "label": "L15 collar",
+   "piece": "neighbours of 48"
+  },
+  {
+   "name": "L20_cap",
+   "region": "final_lock",
+   "clearance_total_mm": 0.2,
+   "label": "L20 cap",
+   "piece": "48"
+  },
+  {
+   "name": "L20_collar",
+   "region": "final_lock",
+   "clearance_total_mm": 0.2,
+   "label": "L20 collar",
+   "piece": "neighbours of 48"
+  },
+  {
+   "name": "L25_cap",
+   "region": "final_lock",
+   "clearance_total_mm": 0.25,
+   "label": "L25 cap",
+   "piece": "48"
+  },
+  {
+   "name": "L25_collar",
+   "region": "final_lock",
+   "clearance_total_mm": 0.25,
+   "label": "L25 collar",
+   "piece": "neighbours of 48"
+  },
+  {
+   "name": "L30_cap",
+   "region": "final_lock",
+   "clearance_total_mm": 0.3,
+   "label": "L30 cap",
+   "piece": "48"
+  },
+  {
+   "name": "L30_collar",
+   "region": "final_lock",
+   "clearance_total_mm": 0.3,
+   "label": "L30 collar",
+   "piece": "neighbours of 48"
+  },
+  {
+   "name": "L35_cap",
+   "region": "final_lock",
+   "clearance_total_mm": 0.35,
+   "label": "L35 cap",
+   "piece": "48"
+  },
+  {
+   "name": "L35_collar",
+   "region": "final_lock",
+   "clearance_total_mm": 0.35,
+   "label": "L35 collar",
+   "piece": "neighbours of 48"
+  }
+ ],
+ "stand": {
+  "height": 26.0,
+  "base_circumradius": 42.0,
+  "top_circumradius": 32.58,
+  "cradle_rim_radius": 27.6,
+  "cradle_depth": 9.0,
+  "puzzle_lift": 92.0,
+  "tip_angle_deg": 22.9,
+  "volume_cm3": 84.2
+ },
+ "assembly_order": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19,
+  20,
+  21,
+  22,
+  23,
+  24,
+  25,
+  26,
+  27,
+  28,
+  29,
+  30,
+  31,
+  32,
+  33,
+  34,
+  35,
+  36,
+  37,
+  38,
+  39,
+  40,
+  41,
+  42,
+  43,
+  44,
+  45,
+  46,
+  47,
+  48
+ ],
+ "final_piece": 48,
+ "repairs": [
+  "piece #48: inner outline has features narrower than 2.6 mm (lost area 3.3 mm^2) -> edge 5: flip knob direction",
+  "piece #44: inner outline has features narrower than 2.6 mm (lost area 13.9 mm^2) -> edge 11: flip knob direction",
+  "piece #46: inner outline has features narrower than 2.6 mm (lost area 3.3 mm^2) -> edge 17: flip knob direction",
+  "piece #35: inner outline has features narrower than 2.6 mm (lost area 3.0 mm^2) -> edge 85: flip knob direction",
+  "piece #40: outer outline has features narrower than 2.6 mm (lost area 3.7 mm^2) -> edge 91: flip knob direction",
+  "piece #29: outer outline has features narrower than 2.6 mm (lost area 4.0 mm^2) -> edge 27: flip knob direction",
+  "piece #10: inner outline self-intersects: Self-intersection[7.86781827531788 5.25000412269586] -> edge 62: flip knob direction",
+  "piece #13: inner outline has features narrower than 2.6 mm (lost area 3.7 mm^2) -> edge 54: flip knob direction",
+  "piece #44: inner outline has features narrower than 2.6 mm (lost area 1.8 mm^2) -> edge 81: flip knob direction",
+  "piece #37: outer outline has features narrower than 2.6 mm (lost area 1.5 mm^2) -> edge 27: re-roll/shrink knob (attempt 1)",
+  "piece #40: outer outline has features narrower than 2.6 mm (lost area 3.2 mm^2) -> edge 90: flip knob direction",
+  "piece #3: inner outline has features narrower than 2.6 mm (lost area 3.8 mm^2) -> edge 119: flip knob direction",
+  "piece #37: inner outline has features narrower than 2.6 mm (lost area 1.9 mm^2) -> edge 27: re-roll/shrink knob (attempt 2)",
+  "piece #37: outer outline has features narrower than 2.6 mm (lost area 1.2 mm^2) -> edge 27: re-roll/shrink knob (attempt 3)",
+  "piece #37: inner outline has features narrower than 2.6 mm (lost area 3.4 mm^2) -> edge 27: re-roll/shrink knob (attempt 4)"
+ ],
+ "files": {
+  "pieces_assembled_stl": [
+   "pieces/assembled/piece_01.stl",
+   "pieces/assembled/piece_02.stl",
+   "pieces/assembled/piece_03.stl",
+   "pieces/assembled/piece_04.stl",
+   "pieces/assembled/piece_05.stl",
+   "pieces/assembled/piece_06.stl",
+   "pieces/assembled/piece_07.stl",
+   "pieces/assembled/piece_08.stl",
+   "pieces/assembled/piece_09.stl",
+   "pieces/assembled/piece_10.stl",
+   "pieces/assembled/piece_11.stl",
+   "pieces/assembled/piece_12.stl",
+   "pieces/assembled/piece_13.stl",
+   "pieces/assembled/piece_14.stl",
+   "pieces/assembled/piece_15.stl",
+   "pieces/assembled/piece_16.stl",
+   "pieces/assembled/piece_17.stl",
+   "pieces/assembled/piece_18.stl",
+   "pieces/assembled/piece_19.stl",
+   "pieces/assembled/piece_20.stl",
+   "pieces/assembled/piece_21.stl",
+   "pieces/assembled/piece_22.stl",
+   "pieces/assembled/piece_23.stl",
+   "pieces/assembled/piece_24.stl",
+   "pieces/assembled/piece_25.stl",
+   "pieces/assembled/piece_26.stl",
+   "pieces/assembled/piece_27.stl",
+   "pieces/assembled/piece_28.stl",
+   "pieces/assembled/piece_29.stl",
+   "pieces/assembled/piece_30.stl",
+   "pieces/assembled/piece_31.stl",
+   "pieces/assembled/piece_32.stl",
+   "pieces/assembled/piece_33.stl",
+   "pieces/assembled/piece_34.stl",
+   "pieces/assembled/piece_35.stl",
+   "pieces/assembled/piece_36.stl",
+   "pieces/assembled/piece_37.stl",
+   "pieces/assembled/piece_38.stl",
+   "pieces/assembled/piece_39.stl",
+   "pieces/assembled/piece_40.stl",
+   "pieces/assembled/piece_41.stl",
+   "pieces/assembled/piece_42.stl",
+   "pieces/assembled/piece_43.stl",
+   "pieces/assembled/piece_44.stl",
+   "pieces/assembled/piece_45.stl",
+   "pieces/assembled/piece_46.stl",
+   "pieces/assembled/piece_47.stl",
+   "pieces/assembled/piece_48.stl"
+  ],
+  "pieces_print_stl": [
+   "pieces/print/piece_01.stl",
+   "pieces/print/piece_02.stl",
+   "pieces/print/piece_03.stl",
+   "pieces/print/piece_04.stl",
+   "pieces/print/piece_05.stl",
+   "pieces/print/piece_06.stl",
+   "pieces/print/piece_07.stl",
+   "pieces/print/piece_08.stl",
+   "pieces/print/piece_09.stl",
+   "pieces/print/piece_10.stl",
+   "pieces/print/piece_11.stl",
+   "pieces/print/piece_12.stl",
+   "pieces/print/piece_13.stl",
+   "pieces/print/piece_14.stl",
+   "pieces/print/piece_15.stl",
+   "pieces/print/piece_16.stl",
+   "pieces/print/piece_17.stl",
+   "pieces/print/piece_18.stl",
+   "pieces/print/piece_19.stl",
+   "pieces/print/piece_20.stl",
+   "pieces/print/piece_21.stl",
+   "pieces/print/piece_22.stl",
+   "pieces/print/piece_23.stl",
+   "pieces/print/piece_24.stl",
+   "pieces/print/piece_25.stl",
+   "pieces/print/piece_26.stl",
+   "pieces/print/piece_27.stl",
+   "pieces/print/piece_28.stl",
+   "pieces/print/piece_29.stl",
+   "pieces/print/piece_30.stl",
+   "pieces/print/piece_31.stl",
+   "pieces/print/piece_32.stl",
+   "pieces/print/piece_33.stl",
+   "pieces/print/piece_34.stl",
+   "pieces/print/piece_35.stl",
+   "pieces/print/piece_36.stl",
+   "pieces/print/piece_37.stl",
+   "pieces/print/piece_38.stl",
+   "pieces/print/piece_39.stl",
+   "pieces/print/piece_40.stl",
+   "pieces/print/piece_41.stl",
+   "pieces/print/piece_42.stl",
+   "pieces/print/piece_43.stl",
+   "pieces/print/piece_44.stl",
+   "pieces/print/piece_45.stl",
+   "pieces/print/piece_46.stl",
+   "pieces/print/piece_47.stl",
+   "pieces/print/piece_48.stl"
+  ],
+  "assembled": [
+   "assembled.stl",
+   "assembled_colored.glb"
+  ],
+  "exploded": [
+   "exploded.stl",
+   "exploded_colored.glb"
+  ],
+  "plates": [
+   "plates/plate_01.3mf",
+   "plates/plate_01.stl",
+   "plates/plate_02.3mf",
+   "plates/plate_02.stl"
+  ],
+  "stand": [
+   "stand/stand_print.stl",
+   "stand/stand_assembled.stl",
+   "stand/stand_print.3mf"
+  ],
+  "calibration": [
+   "calibration/C10_A.stl",
+   "calibration/C15_A.stl",
+   "calibration/C20_A.stl",
+   "calibration/C25_A.stl",
+   "calibration/C30_A.stl",
+   "calibration/C35_A.stl",
+   "calibration/C10_B.stl",
+   "calibration/C15_B.stl",
+   "calibration/C20_B.stl",
+   "calibration/C25_B.stl",
+   "calibration/C30_B.stl",
+   "calibration/C35_B.stl",
+   "calibration/T10_A.stl",
+   "calibration/T15_A.stl",
+   "calibration/T20_A.stl",
+   "calibration/T25_A.stl",
+   "calibration/T30_A.stl",
+   "calibration/T35_A.stl",
+   "calibration/T10_B.stl",
+   "calibration/T15_B.stl",
+   "calibration/T20_B.stl",
+   "calibration/T25_B.stl",
+   "calibration/T30_B.stl",
+   "calibration/T35_B.stl",
+   "calibration/P10_A.stl",
+   "calibration/P15_A.stl",
+   "calibration/P20_A.stl",
+   "calibration/P25_A.stl",
+   "calibration/P30_A.stl",
+   "calibration/P35_A.stl",
+   "calibration/P10_B.stl",
+   "calibration/P15_B.stl",
+   "calibration/P20_B.stl",
+   "calibration/P25_B.stl",
+   "calibration/P30_B.stl",
+   "calibration/P35_B.stl",
+   "calibration/L10_cap.stl",
+   "calibration/L10_collar.stl",
+   "calibration/L15_cap.stl",
+   "calibration/L15_collar.stl",
+   "calibration/L20_cap.stl",
+   "calibration/L20_collar.stl",
+   "calibration/L25_cap.stl",
+   "calibration/L25_collar.stl",
+   "calibration/L30_cap.stl",
+   "calibration/L30_collar.stl",
+   "calibration/L35_cap.stl",
+   "calibration/L35_collar.stl",
+   "calibration/calibration_plate_01.3mf",
+   "calibration/calibration_plate_01.stl",
+   "calibration/calibration_plate_02.3mf",
+   "calibration/calibration_plate_02.stl"
+  ],
+  "config": [
+   "config.used.yaml"
+  ]
+ }
+}

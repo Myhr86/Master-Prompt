@@ -1,0 +1,5 @@
+# 80 mm sphere, 32 pieces
+name: sphere_32
+seed: 11
+shape: {type: sphere, diameter: 80, height: 80}
+layout: {target_pieces: 32}
