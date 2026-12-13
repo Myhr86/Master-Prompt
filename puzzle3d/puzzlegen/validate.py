@@ -108,26 +108,47 @@ class Report:
 
 
 # --------------------------------------------------------------------------- mesh checks
+def _overlapping_boxes(lo: np.ndarray, hi: np.ndarray, chunk_pairs: int = 4_000_000):
+    """All pairs (i < j) of overlapping axis-aligned boxes: sort-and-sweep on x, filtered on y/z.
+
+    Pure numpy (portable; no spatial-index library), processed in chunks to bound memory.
+    """
+    order = np.argsort(lo[:, 0], kind="stable")
+    lo_s, hi_s = lo[order], hi[order]
+    n = len(order)
+    ends = np.searchsorted(lo_s[:, 0], hi_s[:, 0], side="right")      # candidates k in (a, ends[a])
+    cnt = np.maximum(ends - np.arange(n) - 1, 0)
+    out_i, out_j = [], []
+    a0 = 0
+    while a0 < n:
+        csum = np.cumsum(cnt[a0:])
+        a1 = a0 + max(1, int(np.searchsorted(csum, chunk_pairs, side="right")))
+        c = cnt[a0:a1]
+        if c.sum():
+            a = np.repeat(np.arange(a0, a1), c)
+            first = np.repeat(np.cumsum(c) - c, c)
+            b = a + 1 + (np.arange(len(a)) - first)
+            ok = ((lo_s[a, 1] <= hi_s[b, 1]) & (lo_s[b, 1] <= hi_s[a, 1]) &
+                  (lo_s[a, 2] <= hi_s[b, 2]) & (lo_s[b, 2] <= hi_s[a, 2]))
+            ia, ib = order[a[ok]], order[b[ok]]
+            out_i.append(np.minimum(ia, ib))
+            out_j.append(np.maximum(ia, ib))
+        a0 = a1
+    if not out_i:
+        return np.zeros(0, np.int64), np.zeros(0, np.int64)
+    return np.concatenate(out_i).astype(np.int64), np.concatenate(out_j).astype(np.int64)
+
+
 def self_intersections(V: np.ndarray, F: np.ndarray, eps=1e-9, max_report=5):
     """Count pairs of non-adjacent triangles that intersect (edge-through-triangle test).
 
-    Broad phase: KD-tree on triangle centroids with a radius covering both triangles.
+    Broad phase: sort-and-sweep over triangle bounding boxes.
     Narrow phase: vectorised Moller-Trumbore of the 6 edges against the other triangle.
     Touching only at shared vertices/edges is excluded by construction.
     """
-    from rtree import index as rindex
-
     T = V[F]
-    lo, hi = T.min(1), T.max(1)
-    pad = 1e-7
-    p = rindex.Property()
-    p.dimension = 3
-    idx = rindex.Index(((k, (*lo[k] - pad, *hi[k] + pad), None) for k in range(len(F))), properties=p)
-    ids, counts = idx.intersection_v(lo - pad, hi + pad)
-    i = np.repeat(np.arange(len(F)), counts.astype(np.int64))
-    j = ids.astype(np.int64)
-    keep = i < j
-    i, j = i[keep], j[keep]
+    lo, hi = T.min(1) - 1e-7, T.max(1) + 1e-7
+    i, j = _overlapping_boxes(lo, hi)
     share = (F[i][:, :, None] == F[j][:, None, :]).any(axis=(1, 2))
     i, j = i[~share], j[~share]
     if len(i) == 0:
