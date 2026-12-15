@@ -168,7 +168,17 @@ def cmd_viewer(args):
     return 0
 
 
+def _safe_console():
+    """Windows consoles often use a legacy code page; replace unencodable characters instead of crashing."""
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(errors="replace")
+        except (AttributeError, ValueError):
+            pass
+
+
 def main(argv=None):
+    _safe_console()
     ap = argparse.ArgumentParser(prog="puzzlegen", description="Parametric curved interlocking 3D jigsaw puzzles")
     sub = ap.add_subparsers(dest="cmd", required=True)
     for name in ("generate", "calibration", "stand", "validate", "viewer", "info"):

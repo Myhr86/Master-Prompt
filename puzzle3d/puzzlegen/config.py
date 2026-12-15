@@ -160,7 +160,7 @@ class PuzzleConfig:
         return dc.asdict(self)
 
     def save(self, path: str | Path) -> None:
-        Path(path).write_text(yaml.safe_dump(self.to_dict(), sort_keys=False))
+        Path(path).write_text(yaml.safe_dump(self.to_dict(), sort_keys=False, allow_unicode=True), encoding="utf-8")
 
     def copy(self) -> "PuzzleConfig":
         return copy.deepcopy(self)
@@ -213,7 +213,7 @@ def _merge(dc_obj: Any, data: dict, path: str = "") -> None:
 def load_config(path: str | Path | None = None, overrides: dict | None = None) -> PuzzleConfig:
     cfg = PuzzleConfig()
     if path is not None:
-        data = yaml.safe_load(Path(path).read_text()) or {}
+        data = yaml.safe_load(Path(path).read_text(encoding="utf-8")) or {}
         _merge(cfg, data)
     if overrides:
         _merge(cfg, overrides)

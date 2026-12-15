@@ -117,5 +117,5 @@ def write_assembly_md(puzzle, path: Path, report=None, images: dict | None = Non
               "`validation_report.md`.", "",
               "**Physical fit, friction, knob strength and detent retention are UNVERIFIED until printed "
               "and tested.**", ""]
-    path.write_text("\n".join(L) + "\n")
+    path.write_text("\n".join(L) + "\n", encoding="utf-8")
     return path

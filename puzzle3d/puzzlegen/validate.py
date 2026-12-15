@@ -76,7 +76,8 @@ class Report:
                 return o.tolist()
             return str(o)
         path.write_text(json.dumps(dict(meta=self.meta, counts=self.counts(),
-                                        checks=[asdict(c) for c in self.checks]), indent=1, default=conv))
+                                        checks=[asdict(c) for c in self.checks]), indent=1, default=conv),
+                        encoding="utf-8")
 
     def to_markdown(self, path: Path, title="Validation report"):
         L = [f"# {title}", ""]
@@ -107,7 +108,7 @@ class Report:
               "- Elastic behaviour, creep (PLA) and humidity effects; surface quality after support removal.",
               "- Print orientation success (warping, support removal) on your specific printer.",
               "", "*Physical fit and durability are UNVERIFIED until printed and tested.*"]
-        path.write_text("\n".join(L) + "\n")
+        path.write_text("\n".join(L) + "\n", encoding="utf-8")
 
 
 # --------------------------------------------------------------------------- mesh checks

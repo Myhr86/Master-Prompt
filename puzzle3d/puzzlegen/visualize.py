@@ -73,13 +73,13 @@ def write_viewer(puzzle, out_html: Path, stand_mesh=None, title=None) -> Path:
                                        extent=dict(x=float(ext[0]), y=float(ext[1]), z=float(ext[2]))))
     if stand_mesh is not None:
         data["stand"] = _quantise(np.asarray(stand_mesh.vertices), np.asarray(stand_mesh.faces))
-    html = (VIEWER_DIR / "template.html").read_text()
+    html = (VIEWER_DIR / "template.html").read_text(encoding="utf-8")
     html = html.replace("__TITLE__", title or cfg.name)
     html = html.replace("__THREE_URL__", _data_url(VIEWER_DIR / "vendor" / "three.module.min.js"))
     html = html.replace("__ORBIT_URL__", _data_url(VIEWER_DIR / "vendor" / "OrbitControls.js"))
     html = html.replace("__DATA__", json.dumps(data, separators=(",", ":")))
     out_html.parent.mkdir(parents=True, exist_ok=True)
-    out_html.write_text(html)
+    out_html.write_text(html, encoding="utf-8")
     return out_html
 
 
@@ -105,7 +105,8 @@ def render_presets(html: Path, out_dir: Path, presets=None, n_pieces: int | None
     out_dir.mkdir(parents=True, exist_ok=True)
     js = VIEWER_DIR / "screenshot.js"
     r = subprocess.run(["node", str(js), str(html), str(out_dir), json.dumps(presets)],
-                       capture_output=True, text=True, timeout=1800)
+                       capture_output=True, text=True, encoding="utf-8", errors="replace",
+                       timeout=1800)
     if r.returncode != 0:
         raise RuntimeError(f"render failed: {r.stderr[-2000:]}")
     return [out_dir / (p["name"] + ".png") for p in presets]

@@ -255,6 +255,6 @@ def export_all(puzzle, out: Path, stand=None, coupons=None, formats=None, log_fn
                 stand=(stand.info if stand is not None else None),
                 assembly_order=[f.number for f in sorted(faces, key=lambda f: f.order)],
                 final_piece=puzzle.final_face.number, repairs=puzzle.repairs, files=files)
-    (out / "metadata.json").write_text(json.dumps(meta, indent=1, default=str))
+    (out / "metadata.json").write_text(json.dumps(meta, indent=1, default=str), encoding="utf-8")
     log_fn(f"exported {sum(len(v) for v in files.values())} files to {out}")
     return meta
