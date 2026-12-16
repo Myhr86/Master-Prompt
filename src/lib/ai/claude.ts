@@ -4,6 +4,7 @@ import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import type { z } from "zod";
 import { env } from "../env";
 import { UserFacingError } from "../action-result";
+import { log } from "../logger";
 
 /**
  * Tynt lag rundt Anthropic-SDK-et. Claude får KUN tekst om bedriften og
@@ -36,31 +37,50 @@ function getClient(): Anthropic {
   return client;
 }
 
+/** Anthropics egen feilbeskrivelse (inneholder ingen hemmeligheter). */
+function apiMessage(err: unknown): string {
+  const e = err as { error?: { error?: { message?: string }; message?: string }; message?: string };
+  return (e.error?.error?.message ?? e.error?.message ?? e.message ?? "").replace(/^\d{3}\s+/, "").slice(0, 300);
+}
+
+/** Avvisning som skyldes reservemodell-funksjonen (ikke tilgjengelig for alle nøkler/kontoer). */
+function isFallbackRejection(err: unknown): boolean {
+  return err instanceof Anthropic.BadRequestError && /fallback|anthropic-beta|beta header|server-side/i.test(apiMessage(err));
+}
+
 export const callClaudeStructured: StructuredCaller = async (input) => {
   const anthropic = getClient();
   const model = input.model || env().ANTHROPIC_MODEL;
+  const messages = [
+    {
+      role: "user" as const,
+      content: input.images?.length
+        ? [
+            ...input.images.map((img) => ({ type: "image" as const, source: { type: "base64" as const, media_type: img.mediaType, data: img.base64 } })),
+            { type: "text" as const, text: input.user },
+          ]
+        : input.user,
+    },
+  ];
+  const base = {
+    model,
+    max_tokens: input.maxTokens ?? 16000,
+    thinking: { type: "adaptive" as const },
+    output_config: { effort: input.effort ?? "high", format: betaZodOutputFormat(input.schema) },
+    system: [{ type: "text" as const, text: input.system, cache_control: { type: "ephemeral" as const } }],
+    messages,
+  };
   try {
-    const response = await anthropic.beta.messages.parse({
-      model,
-      max_tokens: input.maxTokens ?? 16000,
-      thinking: { type: "adaptive" },
+    let response;
+    try {
       // Ved avslag fra sikkerhetsfilteret prøver API-et en standard reservemodell.
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
-      output_config: { effort: input.effort ?? "high", format: betaZodOutputFormat(input.schema) },
-      system: [{ type: "text", text: input.system, cache_control: { type: "ephemeral" } }],
-      messages: [
-        {
-          role: "user",
-          content: input.images?.length
-            ? [
-                ...input.images.map((img) => ({ type: "image" as const, source: { type: "base64" as const, media_type: img.mediaType, data: img.base64 } })),
-                { type: "text" as const, text: input.user },
-              ]
-            : input.user,
-        },
-      ],
-    });
+      response = await anthropic.beta.messages.parse({ ...base, betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" });
+    } catch (err) {
+      if (!isFallbackRejection(err)) throw err;
+      // Nøkkelen/kontoen godtar ikke reservemodell-funksjonen: prøv uten.
+      log.warn("claude.fallback_unavailable", { message: apiMessage(err) });
+      response = await anthropic.beta.messages.parse(base);
+    }
 
     if (response.stop_reason === "refusal") {
       throw new UserFacingError("Claude avslo forespørselen. Prøv å formulere instruksjonene annerledes.");
@@ -76,11 +96,14 @@ export const callClaudeStructured: StructuredCaller = async (input) => {
     return { data: parsed.data, model: response.model, usage: response.usage };
   } catch (err) {
     if (err instanceof UserFacingError) throw err;
-    if (err instanceof Anthropic.AuthenticationError) throw new UserFacingError("Anthropic-nøkkelen er ugyldig.");
+    if (err instanceof Anthropic.APIError) log.warn("claude.api_error", { status: err.status, message: apiMessage(err), model });
+    if (err instanceof Anthropic.AuthenticationError) throw new UserFacingError("Anthropic-nøkkelen er ugyldig. Sjekk ANTHROPIC_API_KEY i Vercel og deploy på nytt.");
+    if (err instanceof Anthropic.PermissionDeniedError) throw new UserFacingError(`Anthropic-nøkkelen har ikke tilgang: ${apiMessage(err)}`);
+    if (err instanceof Anthropic.NotFoundError) throw new UserFacingError(`Modellen «${model}» er ikke tilgjengelig for denne nøkkelen. Sjekk «AI-modell» under Innstillinger (standard: claude-opus-5-5).`);
     if (err instanceof Anthropic.RateLimitError) throw new UserFacingError("Claude er midlertidig overbelastet (rate limit). Prøv igjen om litt.");
-    if (err instanceof Anthropic.BadRequestError) throw new UserFacingError("Forespørselen til Claude ble avvist (ugyldig forespørsel). Sjekk modellnavnet i innstillingene.");
+    if (err instanceof Anthropic.BadRequestError) throw new UserFacingError(`Claude avviste forespørselen: ${apiMessage(err) || "ugyldig forespørsel"}`);
     if (err instanceof Anthropic.APIConnectionError) throw new UserFacingError("Fikk ikke kontakt med Claude. Prøv igjen.");
-    if (err instanceof Anthropic.APIError) throw new UserFacingError("Claude svarte med en feil. Prøv igjen om litt.");
+    if (err instanceof Anthropic.APIError) throw new UserFacingError(`Claude svarte med en feil (${err.status ?? "ukjent"}): ${apiMessage(err) || "prøv igjen om litt"}`);
     // Øvrige SDK-feil (f.eks. svar som ikke følger skjemaet).
     if (err instanceof Anthropic.AnthropicError) throw new UserFacingError("Claude returnerte et svar som ikke kunne tolkes. Prøv igjen.");
     throw err;

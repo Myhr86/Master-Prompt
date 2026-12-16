@@ -38,6 +38,17 @@ function mockAnthropic(reply: { text?: string; stop_reason?: string }) {
   });
 }
 
+function mockSequence(replies: { status: number; body: unknown }[]) {
+  requests = [];
+  vi.stubGlobal("fetch", async (url: string | URL | Request, init?: RequestInit) => {
+    requests.push({ url: String(url), body: JSON.parse(String(init?.body ?? "{}")), headers: new Headers(init?.headers) });
+    const r = replies.shift() ?? replies[replies.length - 1]!;
+    return new Response(JSON.stringify(r.body), { status: r.status, headers: { "content-type": "application/json", "request-id": "req_test" } });
+  });
+}
+const ok = (text: string) => ({ status: 200, body: { id: "msg", type: "message", role: "assistant", model: "claude-opus-5-5", content: [{ type: "text", text }], stop_reason: "end_turn", stop_sequence: null, stop_details: null, usage: { input_tokens: 1, output_tokens: 1 } } });
+const bad = (status: number, message: string) => ({ status, body: { type: "error", error: { type: status === 404 ? "not_found_error" : "invalid_request_error", message } } });
+
 describe("Claude-integrasjon (test 3)", () => {
   beforeEach(() => {
     vi.unstubAllGlobals();
@@ -68,6 +79,30 @@ describe("Claude-integrasjon (test 3)", () => {
     const content = (requests[0]!.body.messages as { content: { type: string; source?: { data: string } }[] }[])[0]!.content;
     expect(content.map((c) => c.type)).toEqual(["image", "text"]);
     expect(content[0]!.source!.data).toBe("QUJD");
+  });
+
+  it("prøver på nytt uten reservemodell hvis nøkkelen ikke godtar den", async () => {
+    mockSequence([bad(400, "fallbacks: this feature is not enabled for your organization"), ok(JSON.stringify({ answer: "Hei" }))]);
+    const { callClaudeStructured } = await import("@/lib/ai/claude");
+    const r = await callClaudeStructured({ system: "S", user: "U", schema });
+    expect(r.data).toEqual({ answer: "Hei" });
+    expect(requests).toHaveLength(2);
+    expect(requests[0]!.body.fallbacks).toBe("default");
+    expect(requests[1]!.body.fallbacks).toBeUndefined();
+    expect(requests[1]!.headers.get("anthropic-beta") ?? "").not.toContain("server-side-fallback");
+  });
+
+  it("viser Anthropics egen begrunnelse ved andre avvisninger", async () => {
+    mockSequence([bad(400, "max_tokens: must be less than or equal to 128000")]);
+    const { callClaudeStructured } = await import("@/lib/ai/claude");
+    await expect(callClaudeStructured({ system: "S", user: "U", schema })).rejects.toThrow("Claude avviste forespørselen: max_tokens: must be less than or equal to 128000");
+    expect(requests).toHaveLength(1);
+  });
+
+  it("gir tydelig melding når modellen ikke finnes for nøkkelen", async () => {
+    mockSequence([bad(404, "model: claude-opus-5-5x")]);
+    const { callClaudeStructured } = await import("@/lib/ai/claude");
+    await expect(callClaudeStructured({ system: "S", user: "U", schema, model: "claude-opus-5-5x" })).rejects.toThrow(/Modellen «claude-opus-5-5x» er ikke tilgjengelig/);
   });
 
   it("håndterer avslag (refusal) med forståelig melding", async () => {
